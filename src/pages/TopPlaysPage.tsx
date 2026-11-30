@@ -119,12 +119,7 @@ function TopPlayRow({ rank, score }: { rank: number; score: ScoreDetail }) {
   const player = score.player;
   const { baseMode, submode } = splitModeId(score.mode);
   const rx = submode === "relax" ? 1 : submode === "autopilot" ? 2 : 0;
-  const modeLabel =
-    submode === "autopilot"
-      ? "AP"
-      : submode === "relax"
-        ? "RX"
-        : "VN";
+  const modeLabel = modeName(score.mode);
 
   return (
     <Card padded={false} className="overflow-hidden">

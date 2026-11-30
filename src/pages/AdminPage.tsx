@@ -69,10 +69,19 @@ const MAP_STATUSES = [
   { id: 5, label: "Loved" },
 ];
 
+const ADMIN_SECTIONS = [
+  { id: "admin-overview", label: "Overview", group: "Server" },
+  { id: "admin-players", label: "Players & alerts", group: "Server" },
+  { id: "admin-top-plays", label: "Top plays", group: "Server" },
+  { id: "admin-clans", label: "Clans", group: "Community" },
+  { id: "player-management", label: "Player management", group: "Community" },
+  { id: "admin-beatmaps", label: "Beatmap status", group: "Content" },
+];
+
 export function AdminPage() {
   usePageTitle("Administration", {
     description:
-      "Manage Inlayo players, privileges, restrictions, memos, scores, clans, maps, and server statistics.",
+      "Manage Inlayo players, password recovery, supporter status, privileges, restrictions, scores, clans, maps, and server statistics.",
   });
   const { player, isLoading } = useAuth();
   const queryClient = useQueryClient();
@@ -93,6 +102,7 @@ export function AdminPage() {
   const [mapScope, setMapScope] = useState<"map" | "set">("map");
   const [serverAlertDraft, setServerAlertDraft] = useState("");
   const [userAlertDraft, setUserAlertDraft] = useState("");
+  const [activeSection, setActiveSection] = useState("admin-overview");
 
   const isAdmin =
     player !== null &&
@@ -225,10 +235,46 @@ export function AdminPage() {
     onSuccess: () => setUserAlertDraft(""),
   });
 
+  const passwordResetMutation = useMutation({
+    mutationFn: (userId: number) => api.sendAdminPasswordReset(userId),
+  });
+
+  const supporterMutation = useMutation({
+    mutationFn: ({ userId, durationDays }: { userId: number; durationDays: number }) =>
+      api.grantAdminUserSupporter(userId, durationDays),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["admin-user", selectedUserId] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-users"] }),
+      ]);
+    },
+  });
+
   useEffect(() => {
     setUserAlertDraft("");
     userAlertMutation.reset();
+    passwordResetMutation.reset();
+    supporterMutation.reset();
   }, [selectedUserId]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveSection(visible.target.id);
+      },
+      { rootMargin: "-15% 0px -70% 0px", threshold: [0, 0.25, 0.5] },
+    );
+
+    for (const section of ADMIN_SECTIONS) {
+      const element = document.getElementById(section.id);
+      if (element) observer.observe(element);
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   const mapMutation = useMutation({
     mutationFn: (operation: Promise<unknown>) => operation,
@@ -251,11 +297,38 @@ export function AdminPage() {
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-7xl px-4 py-6">
+      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-6 lg:h-fit">
+          <nav
+            aria-label="Admin sections"
+            className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-surface-2/60 p-2 lg:flex-col lg:overflow-visible"
+          >
+            {ADMIN_SECTIONS.map((section, index) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                onClick={() => setActiveSection(section.id)}
+                className={`shrink-0 rounded-lg px-3 py-2 text-sm transition-colors ${
+                  activeSection === section.id
+                    ? "bg-accent text-white"
+                    : "text-muted hover:bg-surface-3 hover:text-slate-100"
+                } ${
+                  index > 0 && ADMIN_SECTIONS[index - 1].group !== section.group
+                    ? "lg:mt-3"
+                    : ""
+                }`}
+              >
+                {section.label}
+              </a>
+            ))}
+          </nav>
+        </aside>
+        <main className="min-w-0 space-y-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold">Administration</h1>
         <p className="text-sm text-muted">
-          Manage player access, scores, privileges, and beatmap status.
+          Manage server operations, player accounts, supporter status, scores, clans, and beatmap status.
         </p>
         <a
           href="/phpmyadmin/"
@@ -265,7 +338,7 @@ export function AdminPage() {
         </a>
       </header>
 
-      <section className="space-y-4">
+      <section id="admin-overview" className="scroll-mt-6 space-y-4">
         <h2 className="text-xl font-semibold">Server overview</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Card className="space-y-1">
@@ -334,6 +407,10 @@ export function AdminPage() {
             )}
           </form>
         </Card>
+      </section>
+
+      <section id="admin-players" className="scroll-mt-6 space-y-4">
+        <h2 className="text-xl font-semibold">Players & online status</h2>
         <Card className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -462,7 +539,7 @@ export function AdminPage() {
         </Card>
       </section>
 
-      <section className="space-y-4">
+      <section id="admin-top-plays" className="scroll-mt-6 space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="text-xl font-semibold">Server top plays</h2>
@@ -526,7 +603,7 @@ export function AdminPage() {
         )}
       </section>
 
-      <section className="space-y-4">
+      <section id="admin-clans" className="scroll-mt-6 space-y-4">
         <div>
           <h2 className="text-xl font-semibold">Clan & member lookup</h2>
           <p className="text-sm text-muted">
@@ -628,7 +705,7 @@ export function AdminPage() {
         </Card>
       </section>
 
-      <section id="player-management" className="space-y-4">
+      <section id="player-management" className="scroll-mt-6 space-y-4">
         <h2 className="text-xl font-semibold">Player management</h2>
         <Card className="space-y-4">
           <label className="block space-y-1.5">
@@ -695,6 +772,12 @@ export function AdminPage() {
             setAlertDraft={setUserAlertDraft}
             alertPending={userAlertMutation.isPending}
             alertError={userAlertMutation.error}
+            passwordResetPending={passwordResetMutation.isPending}
+            passwordResetSent={passwordResetMutation.isSuccess}
+            passwordResetError={passwordResetMutation.error}
+            supporterPending={supporterMutation.isPending}
+            supporterGranted={supporterMutation.isSuccess}
+            supporterError={supporterMutation.error}
             onSendAlert={() => {
               if (
                 userAlertDraft.trim() &&
@@ -703,6 +786,26 @@ export function AdminPage() {
                 userAlertMutation.mutate({
                   userId: selectedUser.id,
                   message: userAlertDraft.trim(),
+                });
+              }
+            }}
+            onSendPasswordReset={() => {
+              if (
+                selectedUser.email_available &&
+                window.confirm(`Send a password reset link to ${selectedUser.name}?`)
+              ) {
+                passwordResetMutation.mutate(selectedUser.id);
+              }
+            }}
+            onGrantSupporter={(durationDays) => {
+              if (
+                window.confirm(
+                  `Grant or extend ${selectedUser.name}'s supporter status by ${durationDays} days?`,
+                )
+              ) {
+                supporterMutation.mutate({
+                  userId: selectedUser.id,
+                  durationDays,
                 });
               }
             }}
@@ -720,6 +823,25 @@ export function AdminPage() {
             onUnrestrict={() =>
               userMutation.mutate(api.unrestrictAdminUser(selectedUser.id, reason))
             }
+            onSilence={(durationHours) =>
+              userMutation.mutate(
+                api.silenceAdminUser(selectedUser.id, durationHours, reason),
+              )
+            }
+            onUnsilence={() =>
+              userMutation.mutate(api.unsilenceAdminUser(selectedUser.id, reason))
+            }
+            onDeleteScore={(scoreId) => {
+              if (
+                window.confirm(
+                  `Permanently delete score #${scoreId} for ${selectedUser.name}?`,
+                )
+              ) {
+                userMutation.mutate(
+                  api.deleteAdminUserScore(selectedUser.id, scoreId, reason),
+                );
+              }
+            }}
             onWipeScores={() => {
               const label =
                 wipeMode === "all"
@@ -739,7 +861,7 @@ export function AdminPage() {
         )}
       </section>
 
-      <section className="space-y-4">
+      <section id="admin-beatmaps" className="scroll-mt-6 space-y-4">
         <h2 className="text-xl font-semibold">Beatmap ranking status</h2>
         <Card className="space-y-4">
           <form
@@ -792,6 +914,8 @@ export function AdminPage() {
           )}
         </Card>
       </section>
+      </main>
+      </div>
     </div>
   );
 }
@@ -831,9 +955,13 @@ function OnlinePlayerButton({
 function AdminScoreRow({
   score,
   player,
+  canDelete = false,
+  onDelete,
 }: {
   score: PlayerScore;
   player?: ScoreDetail["player"];
+  canDelete?: boolean;
+  onDelete?: () => void;
 }) {
   const beatmap = score.beatmap;
   const { baseMode, submode } = splitModeId(score.mode);
@@ -890,6 +1018,17 @@ function AdminScoreRow({
         >
           View
         </Link>
+      {onDelete && (
+        <button
+          type="button"
+          disabled={!canDelete}
+          onClick={onDelete}
+          title={canDelete ? "Delete this score" : "Best or max-combo scores require a mode wipe"}
+          className="ml-2 rounded-lg border border-red-500/40 px-2 py-1 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Delete
+        </button>
+      )}
       </div>
       {score.grade !== "F" && (
         <a
@@ -1010,11 +1149,22 @@ function PlayerManagement({
   setAlertDraft,
   alertPending,
   alertError,
+  passwordResetPending,
+  passwordResetSent,
+  passwordResetError,
+  supporterPending,
+  supporterGranted,
+  supporterError,
   onSendAlert,
+  onSendPasswordReset,
+  onGrantSupporter,
   onUpdatePrivileges,
   onSaveMemo,
   onRestrict,
   onUnrestrict,
+  onSilence,
+  onUnsilence,
+  onDeleteScore,
   onWipeScores,
 }: {
   user: AdminUser;
@@ -1029,14 +1179,27 @@ function PlayerManagement({
   setAlertDraft: (value: string) => void;
   alertPending: boolean;
   alertError: Error | null;
+  passwordResetPending: boolean;
+  passwordResetSent: boolean;
+  passwordResetError: Error | null;
+  supporterPending: boolean;
+  supporterGranted: boolean;
+  supporterError: Error | null;
   onSendAlert: () => void;
+  onSendPasswordReset: () => void;
+  onGrantSupporter: (durationDays: number) => void;
   onUpdatePrivileges: (privileges: number) => void;
   onSaveMemo: (memo: string) => void;
   onRestrict: () => void;
   onUnrestrict: () => void;
+  onSilence: (durationHours: number) => void;
+  onUnsilence: () => void;
+  onDeleteScore: (scoreId: number) => void;
   onWipeScores: () => void;
 }) {
   const [memoDraft, setMemoDraft] = useState(user.admin_note ?? "");
+  const [supporterDurationDays, setSupporterDurationDays] = useState(30);
+  const [silenceDurationHours, setSilenceDurationHours] = useState(24);
   useEffect(() => {
     setMemoDraft(user.admin_note ?? "");
   }, [user.id, user.admin_note]);
@@ -1189,6 +1352,118 @@ function PlayerManagement({
         {alertError && <ErrorState error={alertError} />}
       </Card>
 
+      <Card className="space-y-3">
+        <div>
+          <h3 className="font-semibold">Temporary chat silence</h3>
+          <p className="text-sm text-muted">
+            {user.silence_end > Date.now() / 1000
+              ? `Silenced until ${formatDate(user.silence_end)}`
+              : "This player is not silenced."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <select
+            value={silenceDurationHours}
+            onChange={(event) => setSilenceDurationHours(Number(event.target.value))}
+            aria-label="Chat silence duration"
+            className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+          >
+            <option value={1}>1 hour</option>
+            <option value={6}>6 hours</option>
+            <option value={24}>24 hours</option>
+            <option value={168}>7 days</option>
+            <option value={720}>30 days</option>
+          </select>
+          {user.silence_end > Date.now() / 1000 ? (
+            <button
+              type="button"
+              disabled={pending || reason.trim().length < 3}
+              onClick={onUnsilence}
+              className="rounded-lg border border-line bg-surface-2 px-4 py-2 text-sm font-medium disabled:opacity-50"
+            >
+              Remove silence
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={pending || reason.trim().length < 3}
+              onClick={() => onSilence(silenceDurationHours)}
+              className="rounded-lg border border-amber-500/40 px-4 py-2 text-sm font-medium text-amber-200 disabled:opacity-50"
+            >
+              Silence player
+            </button>
+          )}
+        </div>
+        <p className="text-xs text-muted">Uses the moderation reason above.</p>
+      </Card>
+
+      <Card className="space-y-4">
+        <div>
+          <h3 className="text-lg font-semibold">Account support</h3>
+          <p className="text-sm text-muted">
+            Help with password recovery and time-limited supporter status.
+          </p>
+        </div>
+        <div className="space-y-2 rounded-lg border border-line p-3">
+          <div>
+            <h4 className="font-medium">Supporter status</h4>
+            <p className="text-sm text-muted">
+              {user.donor_end > Date.now() / 1000
+                ? `Active until ${formatDate(user.donor_end)}`
+                : "Inactive"}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={supporterDurationDays}
+              onChange={(event) => setSupporterDurationDays(Number(event.target.value))}
+              aria-label="Supporter grant duration"
+              className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+            >
+              <option value={7}>7 days</option>
+              <option value={30}>30 days</option>
+              <option value={90}>90 days</option>
+              <option value={365}>1 year</option>
+            </select>
+            <button
+              type="button"
+              disabled={supporterPending}
+              onClick={() => onGrantSupporter(supporterDurationDays)}
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            >
+              {supporterPending ? "Updating..." : "Grant / extend"}
+            </button>
+          </div>
+          {supporterGranted && (
+            <p className="text-sm text-emerald-400">Supporter status updated.</p>
+          )}
+          {supporterError && <ErrorState error={supporterError} />}
+        </div>
+        <div className="space-y-2 rounded-lg border border-line p-3">
+          <div>
+            <h4 className="font-medium">Password recovery</h4>
+            <p className="text-sm text-muted">
+              Send a one-time password reset link to the account email.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={passwordResetPending || !user.email_available}
+            onClick={onSendPasswordReset}
+            className="rounded-lg border border-line bg-surface-2 px-4 py-2 text-sm font-medium disabled:opacity-50"
+          >
+            {passwordResetPending ? "Sending..." : "Send reset link"}
+          </button>
+          {!user.email_available && (
+            <p className="text-sm text-muted">This account has no email address.</p>
+          )}
+          {passwordResetSent && (
+            <p className="text-sm text-emerald-400">Reset link sent.</p>
+          )}
+          {passwordResetError && <ErrorState error={passwordResetError} />}
+        </div>
+      </Card>
+
       <Card className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-lg font-semibold">User memo</h3>
@@ -1263,7 +1538,17 @@ function PlayerManagement({
           <div className="space-y-4">
             <ul className="space-y-1.5">
               {playerScores.map((score) => (
-                <AdminScoreRow key={score.id} score={score} />
+                <AdminScoreRow
+                  key={score.id}
+                  score={score}
+                  canDelete={
+                    score.status !== 2 &&
+                    (score.status === 0 ||
+                      score.max_combo <
+                        (user.stats.find((stat) => stat.mode === score.mode)?.max_combo ?? 0))
+                  }
+                  onDelete={() => onDeleteScore(score.id)}
+                />
               ))}
             </ul>
             {scoresQuery.hasNextPage && (

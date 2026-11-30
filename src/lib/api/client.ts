@@ -148,6 +148,18 @@ export const api = {
       { message },
     ),
 
+  sendAdminPasswordReset: (userId: number) =>
+    apiPost<{ id: number; status: string }>(
+      `/v2/admin/users/${userId}/password-reset`,
+      {},
+    ),
+
+  grantAdminUserSupporter: (userId: number, durationDays: number) =>
+    apiPost<{ id: number; donor_end: number }>(
+      `/v2/admin/users/${userId}/supporter`,
+      { duration_days: durationDays },
+    ),
+
   updateAdminUserMemo: (userId: number, memo: string) =>
     apiPut<{ id: number; memo: string | null }>(`/v2/admin/users/${userId}/memo`, {
       memo,
@@ -171,10 +183,28 @@ export const api = {
       { reason },
     ),
 
+  silenceAdminUser: (userId: number, durationHours: number, reason: string) =>
+    apiPost<{ id: number; silence_end: number }>(
+      `/v2/admin/users/${userId}/silence`,
+      { duration_hours: durationHours, reason },
+    ),
+
+  unsilenceAdminUser: (userId: number, reason: string) =>
+    apiPost<{ id: number; silence_end: number }>(
+      `/v2/admin/users/${userId}/unsilence`,
+      { reason },
+    ),
+
   wipeAdminUserScores: (userId: number, mode: number | null) =>
     apiPost<{ id: number; mode: number | null; deleted_scores: number }>(
       `/v2/admin/users/${userId}/scores/wipe`,
       { mode },
+    ),
+
+  deleteAdminUserScore: (userId: number, scoreId: number, reason: string) =>
+    apiDelete<{ id: number; score_id: number }>(
+      `/v2/admin/users/${userId}/scores/${scoreId}`,
+      { reason },
     ),
 
   fetchAdminMap: (mapId: number) =>

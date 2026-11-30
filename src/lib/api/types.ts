@@ -61,6 +61,9 @@ export interface AdminUserSummary {
 
 export interface AdminUser extends AdminUserSummary {
   creation_time: number;
+  donor_end: number;
+  silence_end: number;
+  email_available: boolean;
   admin_note: string | null;
   stats: Omit<PlayerStats, "rank" | "country_rank">[];
 }

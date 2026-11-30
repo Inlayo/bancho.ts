@@ -17,6 +17,30 @@ export interface Envelope<T> {
 
 type QueryParams = Record<string, string | number | boolean | undefined>;
 
+// Keep page transitions from opening a burst of database-backed API calls.
+// Two concurrent requests keep the UI responsive while smoothing out spikes.
+const MAX_CONCURRENT_API_REQUESTS = 2;
+let activeApiRequests = 0;
+const queuedApiRequests: Array<() => void> = [];
+
+async function acquireApiRequestSlot(): Promise<void> {
+  if (activeApiRequests < MAX_CONCURRENT_API_REQUESTS) {
+    activeApiRequests += 1;
+    return;
+  }
+
+  await new Promise<void>((resolve) => queuedApiRequests.push(resolve));
+}
+
+function releaseApiRequestSlot(): void {
+  const next = queuedApiRequests.shift();
+  if (next) {
+    next();
+  } else {
+    activeApiRequests -= 1;
+  }
+}
+
 // notified when any api response indicates the session is no longer
 // valid (revoked, expired, or never existed) — registered by the auth
 // provider, which drops the signed-in state in response
@@ -45,44 +69,49 @@ async function request<T>(
     headers["Content-Type"] = "application/json";
   }
 
-  const response = await fetch(url, {
-    method,
-    headers,
-    body: isFormData
-      ? (options.body as FormData)
-      : options.body !== undefined
-        ? JSON.stringify(options.body)
-        : undefined,
-    // sessions are transported via an http-only cookie
-    credentials: "include",
-  });
+  await acquireApiRequestSlot();
+  try {
+    const response = await fetch(url, {
+      method,
+      headers,
+      body: isFormData
+        ? (options.body as FormData)
+        : options.body !== undefined
+          ? JSON.stringify(options.body)
+          : undefined,
+      // sessions are transported via an http-only cookie
+      credentials: "include",
+    });
 
-  // a 401 from the login endpoint means bad credentials, not a dead
-  // session; from anywhere else it means our session is gone
-  if (
-    response.status === 401 &&
-    !(method === "POST" && path === "/v2/sessions")
-  ) {
-    unauthorizedHandler?.();
+    // a 401 from the login endpoint means bad credentials, not a dead
+    // session; from anywhere else it means our session is gone
+    if (
+      response.status === 401 &&
+      !(method === "POST" && path === "/v2/sessions")
+    ) {
+      unauthorizedHandler?.();
+    }
+
+    const body = (await response.json().catch(() => null)) as {
+      status?: string;
+      data?: T;
+      meta?: Record<string, unknown>;
+      error?: string;
+    } | null;
+
+    if (!response.ok || body?.status !== "success" || body.data === undefined) {
+      // rate-limit responses come from the proxy layer without our envelope
+      const fallback =
+        response.status === 429
+          ? "You're doing that too often — please wait a minute and try again."
+          : `Request failed (${response.status})`;
+      throw new ApiError(body?.error ?? fallback, response.status);
+    }
+
+    return { data: body.data, meta: body.meta ?? {} };
+  } finally {
+    releaseApiRequestSlot();
   }
-
-  const body = (await response.json().catch(() => null)) as {
-    status?: string;
-    data?: T;
-    meta?: Record<string, unknown>;
-    error?: string;
-  } | null;
-
-  if (!response.ok || body?.status !== "success" || body.data === undefined) {
-    // rate-limit responses come from the proxy layer without our envelope
-    const fallback =
-      response.status === 429
-        ? "You're doing that too often — please wait a minute and try again."
-        : `Request failed (${response.status})`;
-    throw new ApiError(body?.error ?? fallback, response.status);
-  }
-
-  return { data: body.data, meta: body.meta ?? {} };
 }
 
 /**

@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 
 import { Card } from "@/components/ui/Card";
 import { api } from "@/lib/api/client";
+import { useAuth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { formatNumber } from "@/lib/format";
 import { usePageTitle } from "@/lib/usePageTitle";
 
 export function HomePage() {
+  const { isLoading: isRestoringSession } = useAuth();
   usePageTitle("Home", {
     description:
       "Connect the osu! client to Inlayo, create an account, set scores, and browse rankings, profiles, beatmaps, and top plays.",
@@ -17,6 +19,8 @@ export function HomePage() {
     queryKey: ["server-stats"],
     queryFn: () => api.fetchServerStats(),
     refetchInterval: 60_000,
+    staleTime: 60_000,
+    enabled: !isRestoringSession,
     select: (envelope) => envelope.data,
   });
 

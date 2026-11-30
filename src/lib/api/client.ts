@@ -108,12 +108,18 @@ export const api = {
     apiGet<SearchPlayer[]>("/v2/players/search", { q: query }),
 
   fetchPlayers: (
-    options: { online?: boolean; page?: number; pageSize?: number } = {},
+    options: {
+      online?: boolean;
+      page?: number;
+      pageSize?: number;
+      includeTotal?: boolean;
+    } = {},
   ) =>
     apiGet<Player[]>("/v2/players", {
       online: options.online,
       page: options.page,
       page_size: options.pageSize,
+      include_total: options.includeTotal ?? false,
     }),
 
   searchAdminUsers: (query: string) =>
@@ -215,16 +221,23 @@ export const api = {
       limit: options.limit,
     }),
 
-  fetchClans: (options: { page?: number; pageSize?: number } = {}) =>
+  fetchClans: (
+    options: { page?: number; pageSize?: number; includeTotal?: boolean } = {},
+  ) =>
     apiGet<Clan[]>("/v2/clans", {
       page: options.page,
       page_size: options.pageSize,
+      include_total: options.includeTotal ?? false,
     }),
 
   fetchClan: (clanId: number) => apiGet<Clan>(`/v2/clans/${clanId}`),
 
   fetchClanMembers: (clanId: number) =>
-    apiGet<Player[]>("/v2/players", { clan_id: clanId, page_size: 100 }),
+    apiGet<Player[]>("/v2/players", {
+      clan_id: clanId,
+      page_size: 100,
+      include_total: false,
+    }),
 
   registerAccount: (args: {
     username: string;

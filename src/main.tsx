@@ -14,6 +14,7 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,
       gcTime: 60_000,
+      refetchOnWindowFocus: false,
       retry: (failureCount, error) => {
         // 4xx responses (e.g. offline players) won't change on retry
         if (error instanceof ApiError && error.status < 500) return false;

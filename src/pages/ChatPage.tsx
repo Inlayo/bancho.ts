@@ -61,7 +61,10 @@ export function ChatPage() {
     queryFn: () => api.fetchMailThreads(),
     select: (response) => response.data,
     enabled: !!player,
-    refetchInterval: 15_000,
+    // Polling every 15s repeatedly re-reads a user's complete mail history.
+    // Sending a message still invalidates both queries immediately.
+    refetchInterval: 60_000,
+    staleTime: 60_000,
   });
 
   const sortedDMThreads = useMemo(
@@ -83,7 +86,8 @@ export function ChatPage() {
     queryFn: () => api.fetchMailConversation(selectedUserId!),
     select: (response) => response.data,
     enabled: !!player && selectedUserId !== null,
-    refetchInterval: 15_000,
+    refetchInterval: 60_000,
+    staleTime: 60_000,
   });
 
   const { data: selectedUser } = useQuery({

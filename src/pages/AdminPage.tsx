@@ -111,7 +111,7 @@ export function AdminPage() {
     queryFn: () => api.fetchServerStats(),
     select: (result) => result.data,
     enabled: isAdmin,
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
 
   const topPlaysQuery = useQuery({
@@ -141,7 +141,7 @@ export function AdminPage() {
       }
     },
     enabled: isAdmin,
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
 
   const offlinePlayersQuery = useInfiniteQuery({

@@ -4,14 +4,17 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { Flag } from "@/components/Flag";
 import { FriendButton } from "@/components/FriendButton";
+import { Pagination } from "@/components/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { api } from "@/lib/api/client";
-import type { AdminUserSummary, Player } from "@/lib/api/types";
+import type { Player } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth";
 import { formatTimeAgo } from "@/lib/format";
 import { usePageTitle } from "@/lib/usePageTitle";
+
+const PAGE_SIZE = 50;
 
 export function UsersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -20,6 +23,8 @@ export function UsersPage() {
   const onlineOnly = searchParams.get("online") === "1";
   const showAllUsers =
     isAdmin && !onlineOnly && searchParams.get("all") !== "0";
+  const pageParam = Number(searchParams.get("page") ?? "1");
+  const page = Number.isInteger(pageParam) && pageParam >= 1 ? pageParam : 1;
   usePageTitle(onlineOnly ? "Online players" : "Users", {
     description: onlineOnly
       ? "View players currently connected to Inlayo."
@@ -27,35 +32,23 @@ export function UsersPage() {
   });
 
   const usersQuery = useQuery({
-    queryKey: ["users-list", onlineOnly, showAllUsers],
+    queryKey: ["users-list", onlineOnly, showAllUsers, page],
     queryFn: async () => {
-      const allPlayers: (Player | AdminUserSummary)[] = [];
-      let page = 1;
-
-      while (true) {
-        let chunk: (Player | AdminUserSummary)[];
-        if (isAdmin && !onlineOnly) {
-          const response = await api.fetchAdminUsers({
-            page,
-            pageSize: 100,
-            includeHidden: showAllUsers,
-          });
-          chunk = response.data;
-        } else {
-          const response = await api.fetchPlayers({
-            online: onlineOnly,
-            page,
-            pageSize: 100,
-          });
-          chunk = response.data;
-        }
-        allPlayers.push(...chunk);
-
-        if (chunk.length < 100) break;
-        page += 1;
+      if (isAdmin && !onlineOnly) {
+        const response = await api.fetchAdminUsers({
+          page,
+          pageSize: PAGE_SIZE,
+          includeHidden: showAllUsers,
+        });
+        return response.data;
       }
 
-      return allPlayers;
+      const response = await api.fetchPlayers({
+        online: onlineOnly,
+        page,
+        pageSize: PAGE_SIZE,
+      });
+      return response.data;
     },
     enabled: !isLoading,
   });
@@ -67,6 +60,7 @@ export function UsersPage() {
       } else {
         current.delete("all");
       }
+      current.delete("page");
       return current;
     });
   }
@@ -78,7 +72,7 @@ export function UsersPage() {
         description={
           onlineOnly
             ? "Players currently online right now."
-            : "Browse all registered players, starting from the beginning of the roster."
+            : "Browse registered players a page at a time."
         }
       />
 
@@ -119,6 +113,18 @@ export function UsersPage() {
             ))}
           </ul>
         ))}
+      {usersQuery.isSuccess && usersQuery.data.length > 0 && (
+        <Pagination
+          page={page}
+          hasNextPage={usersQuery.data.length === PAGE_SIZE}
+          onPageChange={(nextPage) =>
+            setSearchParams((current) => {
+              current.set("page", String(nextPage));
+              return current;
+            })
+          }
+        />
+      )}
     </div>
   );
 }

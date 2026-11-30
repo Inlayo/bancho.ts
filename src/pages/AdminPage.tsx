@@ -84,7 +84,6 @@ export function AdminPage() {
   const [topPlaysMode, setTopPlaysMode] = useState(0);
   const [topPlaysPeriod, setTopPlaysPeriod] =
     useState<AdminTopPlayPeriod>("1d");
-  const [offlineVisibleCount, setOfflineVisibleCount] = useState(20);
   const [selectedClanId, setSelectedClanId] = useState<number | null>(null);
   const [reason, setReason] = useState("");
   const [wipeMode, setWipeMode] = useState("all");
@@ -143,22 +142,18 @@ export function AdminPage() {
     refetchInterval: 30_000,
   });
 
-  const offlinePlayersQuery = useQuery({
+  const offlinePlayersQuery = useInfiniteQuery({
     queryKey: ["admin-offline-players"],
-    queryFn: async () => {
-      const players: Awaited<ReturnType<typeof api.fetchAdminUsers>>["data"] = [];
-      let page = 1;
-      while (true) {
-        const result = await api.fetchAdminUsers({
-          page,
-          pageSize: 100,
-          includeHidden: true,
-        });
-        players.push(...result.data);
-        if (result.data.length < 100) return players;
-        page += 1;
-      }
-    },
+    queryFn: ({ pageParam }) =>
+      api.fetchAdminUsers({
+        page: pageParam,
+        pageSize: 100,
+        includeHidden: true,
+      }).then((result) => result.data),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      lastPage.length === 100 ? lastPageParam + 1 : undefined,
+    maxPages: 10,
     enabled: isAdmin && playerListMode === "offline",
     staleTime: 60_000,
   });
@@ -233,7 +228,7 @@ export function AdminPage() {
   const onlinePlayerIds = new Set(
     (onlinePlayersQuery.data ?? []).map((onlinePlayer) => onlinePlayer.id),
   );
-  const offlinePlayers = (offlinePlayersQuery.data ?? []).filter(
+  const offlinePlayers = (offlinePlayersQuery.data?.pages.flat() ?? []).filter(
     (offlinePlayer) => !onlinePlayerIds.has(offlinePlayer.id),
   );
 
@@ -301,7 +296,6 @@ export function AdminPage() {
                 aria-pressed={playerListMode === "offline"}
                 onClick={() => {
                   setPlayerListMode("offline");
-                  setOfflineVisibleCount(20);
                 }}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   playerListMode === "offline"
@@ -369,9 +363,7 @@ export function AdminPage() {
                 ) : (
                   <>
                     <ul className="grid gap-1 sm:grid-cols-2">
-                      {offlinePlayers
-                        .slice(0, offlineVisibleCount)
-                        .map((offlinePlayer) => (
+                      {offlinePlayers.map((offlinePlayer) => (
                           <li key={offlinePlayer.id}>
                             <OnlinePlayerButton
                               id={offlinePlayer.id}
@@ -385,15 +377,16 @@ export function AdminPage() {
                           </li>
                         ))}
                     </ul>
-                    {offlineVisibleCount < offlinePlayers.length && (
+                    {offlinePlayersQuery.hasNextPage && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setOfflineVisibleCount((count) => count + 20)
-                        }
+                        onClick={() => void offlinePlayersQuery.fetchNextPage()}
+                        disabled={offlinePlayersQuery.isFetchingNextPage}
                         className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-3"
                       >
-                        Load more offline players
+                        {offlinePlayersQuery.isFetchingNextPage
+                          ? "Loading offline players..."
+                          : "Load more offline players"}
                       </button>
                     )}
                   </>

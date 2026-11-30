@@ -461,8 +461,9 @@ function ScoreList({
         includeFailed: false,
       }).then((response) => response.data),
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) =>
-      lastPage.length > 10 ? allPages.length * 10 : undefined,
+    maxPages: 10,
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      lastPage.length > 10 ? lastPageParam + 10 : undefined,
   });
 
   if (isPending) return <LoadingState label="Loading scores..." />;

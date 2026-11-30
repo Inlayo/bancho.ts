@@ -133,6 +133,15 @@ export const api = {
   fetchAdminUser: (userId: number) =>
     apiGet<AdminUser>(`/v2/admin/users/${userId}`),
 
+  sendAdminAlert: (message: string) =>
+    apiPost<{ recipients: number }>("/v2/admin/alerts", { message }),
+
+  sendAdminUserAlert: (userId: number, message: string) =>
+    apiPost<{ id: number; name: string }>(
+      `/v2/admin/users/${userId}/alert`,
+      { message },
+    ),
+
   updateAdminUserMemo: (userId: number, memo: string) =>
     apiPut<{ id: number; memo: string | null }>(`/v2/admin/users/${userId}/memo`, {
       memo,

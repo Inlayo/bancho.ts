@@ -91,6 +91,8 @@ export function AdminPage() {
   const [selectedMapId, setSelectedMapId] = useState<number | null>(null);
   const [mapStatus, setMapStatus] = useState<number | null>(null);
   const [mapScope, setMapScope] = useState<"map" | "set">("map");
+  const [serverAlertDraft, setServerAlertDraft] = useState("");
+  const [userAlertDraft, setUserAlertDraft] = useState("");
 
   const isAdmin =
     player !== null &&
@@ -212,6 +214,22 @@ export function AdminPage() {
     },
   });
 
+  const serverAlertMutation = useMutation({
+    mutationFn: (message: string) => api.sendAdminAlert(message),
+    onSuccess: () => setServerAlertDraft(""),
+  });
+
+  const userAlertMutation = useMutation({
+    mutationFn: ({ userId, message }: { userId: number; message: string }) =>
+      api.sendAdminUserAlert(userId, message),
+    onSuccess: () => setUserAlertDraft(""),
+  });
+
+  useEffect(() => {
+    setUserAlertDraft("");
+    userAlertMutation.reset();
+  }, [selectedUserId]);
+
   const mapMutation = useMutation({
     mutationFn: (operation: Promise<unknown>) => operation,
     onSuccess: async () => {
@@ -268,6 +286,54 @@ export function AdminPage() {
           </Card>
         </div>
         {serverStatsQuery.error && <ErrorState error={serverStatsQuery.error} />}
+        <Card className="space-y-3">
+          <div>
+            <h3 className="font-semibold">Alert all online players</h3>
+            <p className="text-sm text-muted">
+              Sends an in-game notification to every connected player.
+            </p>
+          </div>
+          <form
+            className="space-y-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const message = serverAlertDraft.trim();
+              if (
+                message &&
+                window.confirm("Send this alert to all online players?")
+              ) {
+                serverAlertMutation.mutate(message);
+              }
+            }}
+          >
+            <textarea
+              value={serverAlertDraft}
+              onChange={(event) => setServerAlertDraft(event.target.value)}
+              maxLength={500}
+              rows={2}
+              className="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+              placeholder="Server announcement..."
+              aria-label="Alert message for all online players"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-muted">
+                {serverAlertDraft.length}/500 characters
+                {serverAlertMutation.isSuccess &&
+                  ` · Delivered to ${serverAlertMutation.data.data.recipients} players`}
+              </span>
+              <button
+                type="submit"
+                disabled={serverAlertMutation.isPending || !serverAlertDraft.trim()}
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              >
+                {serverAlertMutation.isPending ? "Sending..." : "Send alert"}
+              </button>
+            </div>
+            {serverAlertMutation.error && (
+              <ErrorState error={serverAlertMutation.error} />
+            )}
+          </form>
+        </Card>
         <Card className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -625,6 +691,21 @@ export function AdminPage() {
             canManageStaff={canManageStaff}
             pending={userMutation.isPending}
             error={userMutation.error}
+            alertDraft={userAlertDraft}
+            setAlertDraft={setUserAlertDraft}
+            alertPending={userAlertMutation.isPending}
+            alertError={userAlertMutation.error}
+            onSendAlert={() => {
+              if (
+                userAlertDraft.trim() &&
+                window.confirm(`Send an in-game alert to ${selectedUser.name}?`)
+              ) {
+                userAlertMutation.mutate({
+                  userId: selectedUser.id,
+                  message: userAlertDraft.trim(),
+                });
+              }
+            }}
             onUpdatePrivileges={(privileges) =>
               userMutation.mutate(
                 api.updateAdminUserPrivileges(selectedUser.id, privileges),
@@ -925,6 +1006,11 @@ function PlayerManagement({
   canManageStaff,
   pending,
   error,
+  alertDraft,
+  setAlertDraft,
+  alertPending,
+  alertError,
+  onSendAlert,
   onUpdatePrivileges,
   onSaveMemo,
   onRestrict,
@@ -939,6 +1025,11 @@ function PlayerManagement({
   canManageStaff: boolean;
   pending: boolean;
   error: Error | null;
+  alertDraft: string;
+  setAlertDraft: (value: string) => void;
+  alertPending: boolean;
+  alertError: Error | null;
+  onSendAlert: () => void;
   onUpdatePrivileges: (privileges: number) => void;
   onSaveMemo: (memo: string) => void;
   onRestrict: () => void;
@@ -1066,6 +1157,36 @@ function PlayerManagement({
             )}
           </div>
         </div>
+      </Card>
+
+      <Card className="space-y-3">
+        <div>
+          <h3 className="font-semibold">Send in-game alert</h3>
+          <p className="text-sm text-muted">
+            This notification is delivered only while the player is online.
+          </p>
+        </div>
+        <textarea
+          value={alertDraft}
+          onChange={(event) => setAlertDraft(event.target.value)}
+          maxLength={500}
+          rows={2}
+          className="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+          placeholder={`Message for ${userName}...`}
+          aria-label={`In-game alert for ${userName}`}
+        />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-muted">{alertDraft.length}/500 characters</span>
+          <button
+            type="button"
+            disabled={alertPending || !alertDraft.trim()}
+            onClick={onSendAlert}
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          >
+            {alertPending ? "Sending..." : "Send alert"}
+          </button>
+        </div>
+        {alertError && <ErrorState error={alertError} />}
       </Card>
 
       <Card className="space-y-4">

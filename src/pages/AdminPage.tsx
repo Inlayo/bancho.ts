@@ -72,11 +72,11 @@ const MAP_STATUSES = [
 
 const ADMIN_SECTIONS = [
   { id: "admin-overview", label: "Overview", group: "Server" },
-  { id: "admin-players", label: "Players & alerts", group: "Server" },
-  { id: "admin-recent-plays", label: "Recent plays", group: "Server" },
-  { id: "admin-top-plays", label: "Top plays", group: "Server" },
+  { id: "admin-players", label: "Players", group: "Community" },
+  { id: "player-management", label: "Management", group: "Community" },
+  { id: "admin-recent-plays", label: "Recent plays", group: "Activity" },
+  { id: "admin-top-plays", label: "Top plays", group: "Activity" },
   { id: "admin-clans", label: "Clans", group: "Community" },
-  { id: "player-management", label: "Player management", group: "Community" },
   { id: "admin-beatmaps", label: "Beatmap status", group: "Content" },
 ];
 
@@ -357,43 +357,142 @@ export function AdminPage() {
         </nav>
       </div>
       <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pb-10 pt-6 sm:px-6">
-      <header className="flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-            Server control
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight">Administration</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted">
-            Monitor activity and manage player accounts, moderation, clans, and beatmap status.
-          </p>
+      <header className="relative isolate overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-surface via-surface to-surface-2 p-6 shadow-[0_22px_70px_-40px_rgba(184,196,255,0.28)] sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl"
+        />
+        <div className="relative">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Staff console
+            </span>
+            <span className="rounded-full border border-line bg-surface/70 px-3 py-1 text-xs text-muted">
+              Signed in as {player.name}
+            </span>
+          </div>
+          <div className="mt-5 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl space-y-2">
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                Administration
+              </h1>
+              <p className="text-sm leading-6 text-muted sm:text-base">
+                A live workspace for server activity, player support, moderation,
+                clans, and beatmap status.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href="#admin-players"
+                className="inline-flex items-center rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-hover"
+              >
+                Manage players
+              </a>
+              <a
+                href="/phpmyadmin/"
+                className="inline-flex items-center rounded-xl border border-line bg-surface/70 px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent/40 hover:bg-surface-2"
+              >
+                Database tools
+              </a>
+            </div>
+          </div>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line/80 pt-4 text-xs text-muted">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Access verified
+            </span>
+            <span>Server metrics refresh every 60 seconds</span>
+            <a href="#admin-recent-plays" className="font-medium text-slate-200 hover:text-accent">
+              Review recent plays
+            </a>
+          </div>
         </div>
-        <a
-          href="/phpmyadmin/"
-          className="inline-flex shrink-0 items-center rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:border-accent/50 hover:bg-surface-3"
-        >
-          Open phpMyAdmin
-        </a>
       </header>
 
       <section id="admin-overview" className="scroll-mt-32 space-y-4">
-        <h2 className="text-xl font-semibold">Server overview</h2>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-semibold">Server overview</h2>
+            <p className="mt-1 text-sm text-muted">
+              A quick snapshot of the Inlayo community.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${serverStatsQuery.error ? "bg-red-400" : serverStatsQuery.isFetching ? "animate-pulse bg-amber-300" : "bg-emerald-400"}`}
+            />
+            {serverStatsQuery.error
+              ? "Metrics unavailable"
+              : serverStatsQuery.isFetching
+                ? "Refreshing metrics"
+                : "Metrics current"}
+          </span>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Card className="space-y-1">
-            <p className="text-sm text-muted">Players online</p>
-            <p className="text-2xl font-semibold text-accent">
-              {serverStatsQuery.data
-                ? formatAdminNumber(serverStatsQuery.data.online_players)
-                : "—"}
-            </p>
-          </Card>
-          <Card className="space-y-1">
-            <p className="text-sm text-muted">Registered players</p>
-            <p className="text-2xl font-semibold">
-              {serverStatsQuery.data
-                ? formatAdminNumber(serverStatsQuery.data.total_players)
-                : "—"}
-            </p>
-          </Card>
+          <div className="relative overflow-hidden rounded-2xl border border-accent/20 bg-surface p-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-5 -top-8 h-28 w-28 rounded-full bg-accent/10 blur-2xl"
+            />
+            <div className="relative flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-muted">Players online</p>
+                <p className="mt-3 text-4xl font-semibold tracking-tight text-accent">
+                  {formatAdminNumber(serverStatsQuery.data?.online_players)}
+                </p>
+              </div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="10" cy="7" r="4" />
+                  <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+            </div>
+            <div className="relative mt-4 flex items-center gap-2 border-t border-line pt-3 text-xs text-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Connected right now
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-surface p-5">
+            <div className="relative flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-muted">Registered players</p>
+                <p className="mt-3 text-4xl font-semibold tracking-tight">
+                  {formatAdminNumber(serverStatsQuery.data?.total_players)}
+                </p>
+              </div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface-2 text-slate-200">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="10" cy="7" r="4" />
+                  <path d="M19 8v6m3-3h-6" />
+                </svg>
+              </span>
+            </div>
+            <div className="mt-4 border-t border-line pt-3 text-xs text-muted">
+              Accounts across all game modes
+            </div>
+          </div>
         </div>
         {serverStatsQuery.error && <ErrorState error={serverStatsQuery.error} />}
         <Card className="space-y-3">
@@ -447,133 +546,303 @@ export function AdminPage() {
       </section>
 
       <section id="admin-players" className="scroll-mt-32 space-y-4">
-        <h2 className="text-xl font-semibold">Players & online status</h2>
-        <Card className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="font-semibold">
-                {playerListMode === "online" ? "Online players" : "Offline players"}
-              </h3>
-              <p className="text-sm text-muted">
-                Select a player to open moderation and account controls.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-pressed={playerListMode === "online"}
-                onClick={() => setPlayerListMode("online")}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  playerListMode === "online"
-                    ? "bg-accent text-white"
-                    : "border border-line bg-surface-2 hover:bg-surface-3"
-                }`}
-              >
-                Online
-              </button>
-              <button
-                type="button"
-                aria-pressed={playerListMode === "offline"}
-                onClick={() => {
-                  setPlayerListMode("offline");
-                }}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  playerListMode === "offline"
-                    ? "bg-accent text-white"
-                    : "border border-line bg-surface-2 hover:bg-surface-3"
-                }`}
-              >
-                Offline
-              </button>
-            </div>
-          </div>
-          {playerListMode === "online" ? (
-            <>
-              {onlinePlayersQuery.isPending && (
-                <LoadingState label="Loading online players..." />
+        <div>
+          <h2 className="text-xl font-semibold">Player workspace</h2>
+          <p className="mt-1 text-sm text-muted">
+            Choose a player and manage their account without leaving this workspace.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)] lg:items-start">
+          <aside className="space-y-4 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto lg:pr-1">
+            <Card className="space-y-4">
+              <label className="block space-y-1.5">
+                <span className="text-sm font-medium">Find a player</span>
+                <input
+                  value={userSearch}
+                  onChange={(event) => setUserSearch(event.target.value)}
+                  placeholder="Search by username or user ID"
+                  className="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+                />
+              </label>
+
+              {userSearchQuery.error && <ErrorState error={userSearchQuery.error} />}
+              {userSearchQuery.isSuccess && (
+                <ul className="max-h-64 space-y-1 overflow-y-auto pr-1">
+                  {userSearchQuery.data.map((user) => (
+                    <li key={user.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedUserId(user.id);
+                          setReason("");
+                        }}
+                        className={`w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2 ${
+                          selectedUserId === user.id ? "bg-surface-2" : ""
+                        }`}
+                      >
+                        <span className="flex items-center gap-3">
+                          <Avatar
+                            playerId={user.id}
+                            alt={`${user.name}'s avatar`}
+                            className="h-9 w-9 rounded-lg bg-surface-3 object-cover"
+                          />
+                          <span className="font-medium">
+                            {displayUserName(user.name, user.id)}
+                          </span>
+                          <span className="text-muted">#{user.id}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                  {userSearchQuery.data.length === 0 && (
+                    <li className="text-sm text-muted">No matching players.</li>
+                  )}
+                </ul>
               )}
-              {onlinePlayersQuery.error && (
-                <ErrorState error={onlinePlayersQuery.error} />
-              )}
-              {onlinePlayersQuery.isSuccess &&
-                (onlinePlayersQuery.data.length === 0 ? (
-                  <EmptyState label="No players are online right now." />
-                ) : (
-                  <ul className="grid gap-1 sm:grid-cols-2">
-                    {onlinePlayersQuery.data.slice(0, 20).map((onlinePlayer) => (
-                      <li key={onlinePlayer.id}>
-                        <OnlinePlayerButton
-                          id={onlinePlayer.id}
-                          name={onlinePlayer.name}
-                          selected={selectedUserId === onlinePlayer.id}
-                          onSelect={() => {
-                            setSelectedUserId(onlinePlayer.id);
-                            setReason("");
-                          }}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                ))}
-              <Link
-                to="/users?online=1"
-                className="inline-flex w-fit rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-3"
-              >
-                Browse online players
-              </Link>
-            </>
-          ) : (
-            <>
-              {onlinePlayersQuery.isPending && (
-                <LoadingState label="Checking online player status..." />
-              )}
-              {onlinePlayersQuery.error && (
-                <ErrorState error={onlinePlayersQuery.error} />
-              )}
-              {offlinePlayersQuery.isPending && (
-                <LoadingState label="Loading offline players..." />
-              )}
-              {offlinePlayersQuery.error && (
-                <ErrorState error={offlinePlayersQuery.error} />
-              )}
-              {onlinePlayersQuery.isSuccess &&
-                offlinePlayersQuery.isSuccess &&
-                (offlinePlayers.length === 0 ? (
-                  <EmptyState label="No offline players found." />
-                ) : (
-                  <>
-                    <ul className="grid gap-1 sm:grid-cols-2">
-                      {offlinePlayers.map((offlinePlayer) => (
-                          <li key={offlinePlayer.id}>
+            </Card>
+            <Card className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-semibold">
+                    {playerListMode === "online" ? "Online players" : "Offline players"}
+                  </h3>
+                  <p className="text-sm text-muted">
+                    Select a player to open moderation and account controls.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={playerListMode === "online"}
+                    onClick={() => setPlayerListMode("online")}
+                    className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      playerListMode === "online"
+                        ? "bg-accent text-white"
+                        : "border border-line bg-surface-2 hover:bg-surface-3"
+                    }`}
+                  >
+                    Online
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={playerListMode === "offline"}
+                    onClick={() => {
+                      setPlayerListMode("offline");
+                    }}
+                    className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      playerListMode === "offline"
+                        ? "bg-accent text-white"
+                        : "border border-line bg-surface-2 hover:bg-surface-3"
+                    }`}
+                  >
+                    Offline
+                  </button>
+                </div>
+              </div>
+              {playerListMode === "online" ? (
+                <>
+                  {onlinePlayersQuery.isPending && (
+                    <LoadingState label="Loading online players..." />
+                  )}
+                  {onlinePlayersQuery.error && (
+                    <ErrorState error={onlinePlayersQuery.error} />
+                  )}
+                  {onlinePlayersQuery.isSuccess &&
+                    (onlinePlayersQuery.data.length === 0 ? (
+                      <EmptyState label="No players are online right now." />
+                    ) : (
+                      <ul className="grid max-h-72 gap-1 overflow-y-auto pr-1">
+                        {onlinePlayersQuery.data.slice(0, 20).map((onlinePlayer) => (
+                          <li key={onlinePlayer.id}>
                             <OnlinePlayerButton
-                              id={offlinePlayer.id}
-                              name={offlinePlayer.name}
-                              selected={selectedUserId === offlinePlayer.id}
+                              id={onlinePlayer.id}
+                              name={onlinePlayer.name}
+                              selected={selectedUserId === onlinePlayer.id}
                               onSelect={() => {
-                                setSelectedUserId(offlinePlayer.id);
+                                setSelectedUserId(onlinePlayer.id);
                                 setReason("");
                               }}
                             />
                           </li>
                         ))}
-                    </ul>
-                    {offlinePlayersQuery.hasNextPage && (
-                      <button
-                        type="button"
-                        onClick={() => void offlinePlayersQuery.fetchNextPage()}
-                        disabled={offlinePlayersQuery.isFetchingNextPage}
-                        className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-3"
-                      >
-                        {offlinePlayersQuery.isFetchingNextPage
-                          ? "Loading offline players..."
-                          : "Load more offline players"}
-                      </button>
-                    )}
-                  </>
-                ))}
-            </>
-          )}
-        </Card>
+                      </ul>
+                    ))}
+                  <Link
+                    to="/users?online=1"
+                    className="inline-flex w-fit rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-3"
+                  >
+                    Browse online players
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {onlinePlayersQuery.isPending && (
+                    <LoadingState label="Checking online player status..." />
+                  )}
+                  {onlinePlayersQuery.error && (
+                    <ErrorState error={onlinePlayersQuery.error} />
+                  )}
+                  {offlinePlayersQuery.isPending && (
+                    <LoadingState label="Loading offline players..." />
+                  )}
+                  {offlinePlayersQuery.error && (
+                    <ErrorState error={offlinePlayersQuery.error} />
+                  )}
+                  {onlinePlayersQuery.isSuccess &&
+                    offlinePlayersQuery.isSuccess &&
+                    (offlinePlayers.length === 0 ? (
+                      <EmptyState label="No offline players found." />
+                    ) : (
+                      <>
+                        <ul className="grid max-h-72 gap-1 overflow-y-auto pr-1">
+                          {offlinePlayers.map((offlinePlayer) => (
+                            <li key={offlinePlayer.id}>
+                              <OnlinePlayerButton
+                                id={offlinePlayer.id}
+                                name={offlinePlayer.name}
+                                selected={selectedUserId === offlinePlayer.id}
+                                onSelect={() => {
+                                  setSelectedUserId(offlinePlayer.id);
+                                  setReason("");
+                                }}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                        {offlinePlayersQuery.hasNextPage && (
+                          <button
+                            type="button"
+                            onClick={() => void offlinePlayersQuery.fetchNextPage()}
+                            disabled={offlinePlayersQuery.isFetchingNextPage}
+                            className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-3"
+                          >
+                            {offlinePlayersQuery.isFetchingNextPage
+                              ? "Loading offline players..."
+                              : "Load more offline players"}
+                          </button>
+                        )}
+                      </>
+                    ))}
+                </>
+              )}
+            </Card>
+          </aside>
+          <div className="min-w-0">
+            <section id="player-management" className="scroll-mt-32 space-y-4">
+              <h2 className="text-xl font-semibold">Player management</h2>
+              {userQuery.isPending && selectedUserId !== null && (
+                <LoadingState label="Loading player..." />
+              )}
+              {userQuery.error && <ErrorState error={userQuery.error} />}
+              {!selectedUser && selectedUserId === null && (
+                <Card>
+                  <EmptyState label="Choose an online, offline, or searched player to open their management tools." />
+                </Card>
+              )}
+              {selectedUser && (
+                <PlayerManagement
+                  user={selectedUser}
+                  reason={reason}
+                  setReason={setReason}
+                  wipeMode={wipeMode}
+                  setWipeMode={setWipeMode}
+                  canManageStaff={canManageStaff}
+                  pending={userMutation.isPending}
+                  error={userMutation.error}
+                  alertDraft={userAlertDraft}
+                  setAlertDraft={setUserAlertDraft}
+                  alertPending={userAlertMutation.isPending}
+                  alertError={userAlertMutation.error}
+                  passwordResetPending={passwordResetMutation.isPending}
+                  passwordResetSent={passwordResetMutation.isSuccess}
+                  passwordResetError={passwordResetMutation.error}
+                  supporterPending={supporterMutation.isPending}
+                  supporterGranted={supporterMutation.isSuccess}
+                  supporterError={supporterMutation.error}
+                  onSendAlert={() => {
+                    if (
+                      userAlertDraft.trim() &&
+                      window.confirm(`Send an in-game alert to ${selectedUser.name}?`)
+                    ) {
+                      userAlertMutation.mutate({
+                        userId: selectedUser.id,
+                        message: userAlertDraft.trim(),
+                      });
+                    }
+                  }}
+                  onSendPasswordReset={() => {
+                    if (
+                      selectedUser.email_available &&
+                      window.confirm(`Send a password reset link to ${selectedUser.name}?`)
+                    ) {
+                      passwordResetMutation.mutate(selectedUser.id);
+                    }
+                  }}
+                  onGrantSupporter={(durationDays) => {
+                    if (
+                      window.confirm(
+                        `Grant or extend ${selectedUser.name}'s supporter status by ${durationDays} days?`,
+                      )
+                    ) {
+                      supporterMutation.mutate({
+                        userId: selectedUser.id,
+                        durationDays,
+                      });
+                    }
+                  }}
+                  onUpdatePrivileges={(privileges) =>
+                    userMutation.mutate(
+                      api.updateAdminUserPrivileges(selectedUser.id, privileges),
+                    )
+                  }
+                  onSaveMemo={(memo) =>
+                    userMutation.mutate(api.updateAdminUserMemo(selectedUser.id, memo))
+                  }
+                  onRestrict={() =>
+                    userMutation.mutate(api.restrictAdminUser(selectedUser.id, reason))
+                  }
+                  onUnrestrict={() =>
+                    userMutation.mutate(api.unrestrictAdminUser(selectedUser.id, reason))
+                  }
+                  onSilence={(durationHours) =>
+                    userMutation.mutate(
+                      api.silenceAdminUser(selectedUser.id, durationHours, reason),
+                    )
+                  }
+                  onUnsilence={() =>
+                    userMutation.mutate(api.unsilenceAdminUser(selectedUser.id, reason))
+                  }
+                  onDeleteScore={(scoreId) => {
+                    if (
+                      window.confirm(
+                        `Permanently delete score #${scoreId} for ${selectedUser.name}?`,
+                      )
+                    ) {
+                      userMutation.mutate(
+                        api.deleteAdminUserScore(selectedUser.id, scoreId, reason),
+                      );
+                    }
+                  }}
+                  onWipeScores={() => {
+                    const label =
+                      wipeMode === "all"
+                        ? "all modes"
+                        : MODE_OPTIONS.find((mode) => mode.id === Number(wipeMode))?.label;
+                    if (!window.confirm(`Permanently wipe ${label} scores for ${selectedUser.name}?`)) {
+                      return;
+                    }
+                    userMutation.mutate(
+                      api.wipeAdminUserScores(
+                        selectedUser.id,
+                        wipeMode === "all" ? null : Number(wipeMode),
+                      ),
+                    );
+                  }}
+                />
+              )}
+            </section>
+          </div>
+        </div>
       </section>
 
       <section id="admin-recent-plays" className="scroll-mt-32 space-y-4">
@@ -800,162 +1069,6 @@ export function AdminPage() {
               </ul>
             ))}
         </Card>
-      </section>
-
-      <section id="player-management" className="scroll-mt-32 space-y-4">
-        <h2 className="text-xl font-semibold">Player management</h2>
-        <Card className="space-y-4">
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">Find a player</span>
-            <input
-              value={userSearch}
-              onChange={(event) => setUserSearch(event.target.value)}
-              placeholder="Search by username or user ID"
-              className="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
-            />
-          </label>
-
-          {userSearchQuery.error && <ErrorState error={userSearchQuery.error} />}
-          {userSearchQuery.isSuccess && (
-            <ul className="space-y-1">
-              {userSearchQuery.data.map((user) => (
-                <li key={user.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedUserId(user.id);
-                      setReason("");
-                    }}
-                    className={`w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2 ${
-                      selectedUserId === user.id ? "bg-surface-2" : ""
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <Avatar
-                        playerId={user.id}
-                        alt={`${user.name}'s avatar`}
-                        className="h-9 w-9 rounded-lg bg-surface-3 object-cover"
-                      />
-                      <span className="font-medium">
-                        {displayUserName(user.name, user.id)}
-                      </span>
-                      <span className="text-muted">#{user.id}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-              {userSearchQuery.data.length === 0 && (
-                <li className="text-sm text-muted">No matching players.</li>
-              )}
-            </ul>
-          )}
-        </Card>
-
-        {userQuery.isPending && selectedUserId !== null && (
-          <LoadingState label="Loading player..." />
-        )}
-        {userQuery.error && <ErrorState error={userQuery.error} />}
-        {selectedUser && (
-          <PlayerManagement
-            user={selectedUser}
-            reason={reason}
-            setReason={setReason}
-            wipeMode={wipeMode}
-            setWipeMode={setWipeMode}
-            canManageStaff={canManageStaff}
-            pending={userMutation.isPending}
-            error={userMutation.error}
-            alertDraft={userAlertDraft}
-            setAlertDraft={setUserAlertDraft}
-            alertPending={userAlertMutation.isPending}
-            alertError={userAlertMutation.error}
-            passwordResetPending={passwordResetMutation.isPending}
-            passwordResetSent={passwordResetMutation.isSuccess}
-            passwordResetError={passwordResetMutation.error}
-            supporterPending={supporterMutation.isPending}
-            supporterGranted={supporterMutation.isSuccess}
-            supporterError={supporterMutation.error}
-            onSendAlert={() => {
-              if (
-                userAlertDraft.trim() &&
-                window.confirm(`Send an in-game alert to ${selectedUser.name}?`)
-              ) {
-                userAlertMutation.mutate({
-                  userId: selectedUser.id,
-                  message: userAlertDraft.trim(),
-                });
-              }
-            }}
-            onSendPasswordReset={() => {
-              if (
-                selectedUser.email_available &&
-                window.confirm(`Send a password reset link to ${selectedUser.name}?`)
-              ) {
-                passwordResetMutation.mutate(selectedUser.id);
-              }
-            }}
-            onGrantSupporter={(durationDays) => {
-              if (
-                window.confirm(
-                  `Grant or extend ${selectedUser.name}'s supporter status by ${durationDays} days?`,
-                )
-              ) {
-                supporterMutation.mutate({
-                  userId: selectedUser.id,
-                  durationDays,
-                });
-              }
-            }}
-            onUpdatePrivileges={(privileges) =>
-              userMutation.mutate(
-                api.updateAdminUserPrivileges(selectedUser.id, privileges),
-              )
-            }
-            onSaveMemo={(memo) =>
-              userMutation.mutate(api.updateAdminUserMemo(selectedUser.id, memo))
-            }
-            onRestrict={() =>
-              userMutation.mutate(api.restrictAdminUser(selectedUser.id, reason))
-            }
-            onUnrestrict={() =>
-              userMutation.mutate(api.unrestrictAdminUser(selectedUser.id, reason))
-            }
-            onSilence={(durationHours) =>
-              userMutation.mutate(
-                api.silenceAdminUser(selectedUser.id, durationHours, reason),
-              )
-            }
-            onUnsilence={() =>
-              userMutation.mutate(api.unsilenceAdminUser(selectedUser.id, reason))
-            }
-            onDeleteScore={(scoreId) => {
-              if (
-                window.confirm(
-                  `Permanently delete score #${scoreId} for ${selectedUser.name}?`,
-                )
-              ) {
-                userMutation.mutate(
-                  api.deleteAdminUserScore(selectedUser.id, scoreId, reason),
-                );
-              }
-            }}
-            onWipeScores={() => {
-              const label =
-                wipeMode === "all"
-                  ? "all modes"
-                  : MODE_OPTIONS.find((mode) => mode.id === Number(wipeMode))?.label;
-              if (!window.confirm(`Permanently wipe ${label} scores for ${selectedUser.name}?`)) {
-                return;
-              }
-              userMutation.mutate(
-                api.wipeAdminUserScores(
-                  selectedUser.id,
-                  wipeMode === "all" ? null : Number(wipeMode),
-                ),
-              );
-            }}
-          />
-        )}
       </section>
 
       <section id="admin-beatmaps" className="scroll-mt-32 space-y-4">

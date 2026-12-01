@@ -5,6 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Avatar } from "@/components/Avatar";
 import { BeatmapThumb } from "@/components/BeatmapThumb";
 import { Flag } from "@/components/Flag";
+import { ModBadges } from "@/components/ModBadges";
 import { ModeSwitcher } from "@/components/ModeSwitcher";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Card } from "@/components/ui/Card";
@@ -24,6 +25,7 @@ import {
   toModeId,
   type Submode,
 } from "@/lib/gamemodes";
+import { TOP_PLAY_MOD_FILTERS } from "@/lib/mods";
 import { usePageTitle } from "@/lib/usePageTitle";
 
 export function TopPlaysPage() {
@@ -39,6 +41,15 @@ export function TopPlaysPage() {
     rxParam === 1 ? "relax" : rxParam === 2 ? "autopilot" : "vanilla";
   const requestedModeId = toModeId(baseMode, submode) ?? baseMode;
   const modeId = isValidModeId(requestedModeId) ? requestedModeId : 0;
+  const requestedMods = searchParams.get("mods") ?? "any";
+  const modsFilter = TOP_PLAY_MOD_FILTERS.some(
+    (filter) => filter.value === requestedMods,
+  )
+    ? requestedMods
+    : "any";
+  const mods = TOP_PLAY_MOD_FILTERS.find(
+    (filter) => filter.value === modsFilter,
+  )?.mods ?? null;
 
   useEffect(() => {
     const { baseMode: canonicalMode, submode: canonicalSubmode } =
@@ -50,9 +61,14 @@ export function TopPlaysPage() {
           ? 2
           : 0;
 
+    const hasCanonicalMods =
+      modsFilter === "any"
+        ? !searchParams.has("mods")
+        : searchParams.get("mods") === modsFilter;
     if (
       searchParams.get("mode") === String(canonicalMode) &&
-      searchParams.get("rx") === String(canonicalRx)
+      searchParams.get("rx") === String(canonicalRx) &&
+      hasCanonicalMods
     ) {
       return;
     }
@@ -60,14 +76,16 @@ export function TopPlaysPage() {
     setSearchParams((current) => {
       current.set("mode", String(canonicalMode));
       current.set("rx", String(canonicalRx));
+      if (modsFilter === "any") current.delete("mods");
+      else current.set("mods", modsFilter);
       return current;
     }, { replace: true });
-  }, [modeId, searchParams, setSearchParams]);
+  }, [modeId, modsFilter, searchParams, setSearchParams]);
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["top-plays", modeId],
+    queryKey: ["top-plays", modeId, modsFilter],
     queryFn: async () => {
-      const response = await api.fetchTopPlays(modeId, { limit: 10 });
+      const response = await api.fetchTopPlays(modeId, { limit: 10, mods });
       return response.data.filter((score): score is ScoreDetail => !!score);
     },
     staleTime: 60 * 60 * 1000,
@@ -88,21 +106,51 @@ export function TopPlaysPage() {
     });
   }
 
+  function setModsFilter(value: string) {
+    setSearchParams((current) => {
+      if (value === "any") current.delete("mods");
+      else current.set("mods", value);
+      return current;
+    });
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Top Plays"
-        description="The latest standout scores in each mode."
+        description="Browse standout scores by game mode and mods such as HD, HR, and DT."
       />
 
-      <ModeSwitcher modeId={modeId} onChange={setMode} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">
+            Game mode
+          </p>
+          <ModeSwitcher modeId={modeId} onChange={setMode} />
+        </div>
+        <label className="grid min-w-48 gap-1.5">
+          <span className="text-xs font-medium text-muted">Mods</span>
+          <select
+            value={modsFilter}
+            onChange={(event) => setModsFilter(event.target.value)}
+            aria-label="Filter top plays by mods"
+            className="rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+          >
+            {TOP_PLAY_MOD_FILTERS.map((filter) => (
+              <option key={filter.value} value={filter.value}>
+                {filter.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       {isPending ? (
         <LoadingState label="Loading top plays..." />
       ) : error ? (
         <ErrorState error={error} />
       ) : data.length === 0 ? (
-        <EmptyState label="No top plays found for this mode yet." />
+        <EmptyState label="No top plays found for these filters." />
       ) : (
         <div className="space-y-3">
           {data.map((score, index) => (
@@ -166,6 +214,7 @@ function TopPlayRow({ rank, score }: { rank: number; score: ScoreDetail }) {
             <span className="rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-200">
               {modeLabel}
             </span>
+            <ModBadges mods={score.mods} />
             <span>{formatTimeAgo(score.play_time)}</span>
             <span>·</span>
             <span>{formatAccuracy(score.acc)}</span>

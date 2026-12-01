@@ -25,6 +25,7 @@ import type {
 } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth";
 import { replayDownloadUrl } from "@/lib/assets";
+import { TOP_PLAY_MOD_FILTERS } from "@/lib/mods";
 import {
   formatDate,
   formatAccuracy,
@@ -91,6 +92,7 @@ export function AdminPage() {
     "online",
   );
   const [topPlaysMode, setTopPlaysMode] = useState(0);
+  const [topPlaysModsFilter, setTopPlaysModsFilter] = useState("any");
   const [topPlaysPeriod, setTopPlaysPeriod] =
     useState<AdminTopPlayPeriod>("1d");
   const [selectedClanId, setSelectedClanId] = useState<number | null>(null);
@@ -125,10 +127,22 @@ export function AdminPage() {
   });
 
   const topPlaysQuery = useQuery({
-    queryKey: ["admin-server-top-plays", topPlaysMode, topPlaysPeriod],
+    queryKey: [
+      "admin-server-top-plays",
+      topPlaysMode,
+      topPlaysPeriod,
+      topPlaysModsFilter,
+    ],
     queryFn: () =>
       api
-        .fetchAdminTopPlays(topPlaysMode, topPlaysPeriod, 10)
+        .fetchAdminTopPlays(
+          topPlaysMode,
+          topPlaysPeriod,
+          10,
+          TOP_PLAY_MOD_FILTERS.find(
+            (filter) => filter.value === topPlaysModsFilter,
+          )?.mods,
+        )
         .then((result) => result.data),
     enabled: isAdmin,
     staleTime: 60_000,
@@ -547,7 +561,7 @@ export function AdminPage() {
               Review standout scores and download available replays.
             </p>
           </div>
-          <div className="grid gap-3 rounded-xl border border-line bg-surface-2/50 p-3 sm:grid-cols-2 lg:w-[28rem]">
+          <div className="grid gap-3 rounded-xl border border-line bg-surface-2/50 p-3 sm:grid-cols-2 lg:w-[38rem] lg:grid-cols-3">
             <label className="grid min-w-0 gap-1.5">
               <span className="text-xs font-medium text-muted">Game mode</span>
               <select
@@ -561,6 +575,21 @@ export function AdminPage() {
                 {MODE_OPTIONS.map((mode) => (
                   <option key={mode.id} value={mode.id}>
                     {mode.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid min-w-0 gap-1.5">
+              <span className="text-xs font-medium text-muted">Mods</span>
+              <select
+                value={topPlaysModsFilter}
+                onChange={(event) => setTopPlaysModsFilter(event.target.value)}
+                aria-label="Filter server top plays by mods"
+                className="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+              >
+                {TOP_PLAY_MOD_FILTERS.map((filter) => (
+                  <option key={filter.value} value={filter.value}>
+                    {filter.label}
                   </option>
                 ))}
               </select>
@@ -589,7 +618,7 @@ export function AdminPage() {
         ) : topPlaysQuery.error ? (
           <ErrorState error={topPlaysQuery.error} />
         ) : topPlaysQuery.data.length === 0 ? (
-          <EmptyState label="No top plays found for this mode." />
+          <EmptyState label="No top plays found for these filters." />
         ) : (
           <ul className="space-y-1.5">
             {topPlaysQuery.data.map((score) => (

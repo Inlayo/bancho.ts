@@ -33,6 +33,51 @@ export const Mods = {
   MIRROR: 1 << 30,
 } as const;
 
+export const TOP_PLAY_MOD_FILTERS = [
+  { value: "any", label: "Any mods", mods: null },
+  { value: "0", label: "No Mod (NM)", mods: 0 },
+  { value: String(Mods.NOFAIL), label: "No Fail (NF)", mods: Mods.NOFAIL },
+  { value: String(Mods.EASY), label: "Easy (EZ)", mods: Mods.EASY },
+  {
+    value: String(Mods.HALFTIME),
+    label: "Half Time (HT)",
+    mods: Mods.HALFTIME,
+  },
+  { value: String(Mods.HIDDEN), label: "Hidden (HD)", mods: Mods.HIDDEN },
+  { value: String(Mods.HARDROCK), label: "Hard Rock (HR)", mods: Mods.HARDROCK },
+  {
+    value: String(Mods.SUDDENDEATH),
+    label: "Sudden Death (SD)",
+    mods: Mods.SUDDENDEATH,
+  },
+  {
+    value: String(Mods.DOUBLETIME),
+    label: "Double Time (DT)",
+    mods: Mods.DOUBLETIME,
+  },
+  {
+    value: String(Mods.NIGHTCORE),
+    label: "Nightcore (NC)",
+    mods: Mods.NIGHTCORE,
+  },
+  {
+    value: String(Mods.FLASHLIGHT),
+    label: "Flashlight (FL)",
+    mods: Mods.FLASHLIGHT,
+  },
+  {
+    value: String(Mods.SPUNOUT),
+    label: "Spun Out (SO)",
+    mods: Mods.SPUNOUT,
+  },
+  {
+    value: String(Mods.AUTOPILOT),
+    label: "Autopilot (AP)",
+    mods: Mods.AUTOPILOT,
+  },
+  { value: String(Mods.FADEIN), label: "Fade In (FI)", mods: Mods.FADEIN },
+] as const;
+
 const MOD_ACRONYMS: [number, string][] = [
   [Mods.EASY, "EZ"],
   [Mods.NOFAIL, "NF"],

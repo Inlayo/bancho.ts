@@ -326,21 +326,27 @@ export const api = {
       { message },
     ),
 
-  fetchTopPlays: (mode: number, options: { limit?: number } = {}) =>
+  fetchTopPlays: (
+    mode: number,
+    options: { limit?: number; mods?: number | null } = {},
+  ) =>
     apiGet<ScoreDetail[]>("/v2/scores/top-plays", {
       mode,
       limit: options.limit ?? 10,
+      mods: options.mods ?? undefined,
     }),
 
   fetchAdminTopPlays: (
     mode: number,
     period: AdminTopPlayPeriod,
     limit = 10,
+    mods?: number | null,
   ) =>
     apiGet<ScoreDetail[]>("/v2/admin/top-plays", {
       mode,
       period,
       limit,
+      mods: mods ?? undefined,
     }),
 
   deleteCurrentSession: () => apiDelete<null>("/v2/sessions/current"),

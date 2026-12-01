@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import "./PlayerPage.css";
 
 import { Avatar } from "@/components/Avatar";
 import { FriendButton } from "@/components/FriendButton";
@@ -504,6 +505,59 @@ function ScoreList({
   );
 }
 
+function ScrollingBeatmapTitle({
+  artist,
+  title,
+  version,
+  to,
+}: {
+  artist: string;
+  title: string;
+  version: string;
+  to: string;
+}) {
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const trackRef = useRef<HTMLSpanElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  const label = `${artist} - ${title}`;
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const track = trackRef.current;
+    if (!container || !track) return;
+
+    const measure = () => setOverflows(track.scrollWidth > container.clientWidth + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [label]);
+
+  return (
+    <Link
+      to={to}
+      aria-label={`${label} [${version}]`}
+      className="relative z-10 flex min-w-0 max-w-[min(68vw,26rem)] items-center gap-2 font-medium hover:text-accent"
+    >
+      <span ref={containerRef} className="min-w-0 overflow-hidden whitespace-nowrap">
+        <span
+          ref={trackRef}
+          className={overflows ? "score-title-track score-title-track-scrolling" : "block"}
+        >
+          <span>{label}</span>
+          {overflows && (
+            <span aria-hidden="true">
+              {label}
+            </span>
+          )}
+        </span>
+      </span>
+      <span className="shrink-0 text-muted">[{version}]</span>
+    </Link>
+  );
+}
+
 function ScoreRow({ score, modeId }: { score: PlayerScore; modeId: number }) {
   const beatmap = score.beatmap;
   const { baseMode, submode } = splitModeId(modeId);
@@ -526,13 +580,12 @@ function ScoreRow({ score, modeId }: { score: PlayerScore; modeId: number }) {
 
       <div className="min-w-0 flex-1 py-2">
         {beatmap ? (
-          <Link
+          <ScrollingBeatmapTitle
+            artist={beatmap.artist}
+            title={beatmap.title}
+            version={beatmap.version}
             to={`/b/${beatmap.id}?mode=${baseMode}&rx=${rx}`}
-            className="relative z-10 block max-w-fit truncate font-medium hover:text-accent"
-          >
-            {beatmap.artist} - {beatmap.title}{" "}
-            <span className="text-muted">[{beatmap.version}]</span>
-          </Link>
+          />
         ) : (
           <span className="block truncate font-medium text-muted">
             Unknown beatmap

@@ -1,0 +1,29 @@
+.score-title-track-scrolling {
+  display: inline-flex;
+  width: max-content;
+  animation: score-title-scroll 12s linear infinite;
+}
+
+.score-title-track-scrolling > span {
+  padding-right: 3rem;
+}
+
+.score-title-track-scrolling:hover {
+  animation-play-state: paused;
+}
+
+@keyframes score-title-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-title-track-scrolling {
+    animation: none;
+  }
+}

@@ -2,15 +2,15 @@ import { env } from "@/lib/env";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line/70 bg-surface/50">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-6 text-xs leading-5 text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <footer className="rounded-t-2xl border-t border-line bg-surface">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted sm:flex-row">
         <span>
           {env.appName} — running on{" "}
           <a
             href="https://github.com/osuAkatsuki/bancho.py"
             target="_blank"
             rel="noreferrer"
-            className="text-accent transition-colors hover:text-accent-hover"
+            className="text-accent hover:text-accent-hover"
           >
             Inlayo
           </a>
@@ -21,7 +21,7 @@ export function Footer() {
                 href={env.discordInviteUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-accent transition-colors hover:text-accent-hover"
+                className="text-accent hover:text-accent-hover"
               >
                 Discord
               </a>

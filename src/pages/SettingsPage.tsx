@@ -22,7 +22,7 @@ const PREFERRED_MODES = [0, 1, 2, 3, 4, 5, 6, 8];
 const inputClass =
   "w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm focus:border-accent focus:outline-none";
 const saveButtonClass =
-  "rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-canvas transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60";
 
 export function SettingsPage() {
   usePageTitle("Settings", {

@@ -49,7 +49,7 @@ export function FriendButton({ playerId }: { playerId: number }) {
       className={
         isFriend
           ? "rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface-3 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
-          : "rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-canvas transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+          : "rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
       }
     >
       {isFriend ? "Remove" : "Add friend"}

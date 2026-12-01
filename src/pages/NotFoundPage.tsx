@@ -16,7 +16,7 @@ export function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-block rounded-xl bg-accent px-6 py-2.5 font-semibold text-canvas transition-colors hover:bg-accent-hover"
+        className="mt-6 inline-block rounded-xl bg-accent px-6 py-2.5 font-semibold text-white transition-colors hover:bg-accent-hover"
       >
         Back home
       </Link>

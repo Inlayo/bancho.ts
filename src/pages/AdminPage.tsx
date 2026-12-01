@@ -73,6 +73,7 @@ const MAP_STATUSES = [
 const ADMIN_SECTIONS = [
   { id: "admin-overview", label: "Overview", group: "Server" },
   { id: "admin-players", label: "Players & alerts", group: "Server" },
+  { id: "admin-recent-plays", label: "Recent plays", group: "Server" },
   { id: "admin-top-plays", label: "Top plays", group: "Server" },
   { id: "admin-clans", label: "Clans", group: "Community" },
   { id: "player-management", label: "Player management", group: "Community" },
@@ -82,7 +83,7 @@ const ADMIN_SECTIONS = [
 export function AdminPage() {
   usePageTitle("Administration", {
     description:
-      "Manage Inlayo players, password recovery, supporter status, privileges, restrictions, scores, clans, maps, and server statistics.",
+      "Manage Inlayo server activity, player accounts, moderation, clans, and beatmap status.",
   });
   const { player, isLoading } = useAuth();
   const queryClient = useQueryClient();
@@ -94,6 +95,8 @@ export function AdminPage() {
   const [topPlaysMode, setTopPlaysMode] = useState(0);
   const [topPlaysModsFilter, setTopPlaysModsFilter] = useState("any");
   const [topPlaysPeriod, setTopPlaysPeriod] =
+    useState<AdminTopPlayPeriod>("1d");
+  const [recentPlaysPeriod, setRecentPlaysPeriod] =
     useState<AdminTopPlayPeriod>("1d");
   const [selectedClanId, setSelectedClanId] = useState<number | null>(null);
   const [reason, setReason] = useState("");
@@ -146,6 +149,15 @@ export function AdminPage() {
         .then((result) => result.data),
     enabled: isAdmin,
     staleTime: 60_000,
+  });
+
+  const recentPlaysQuery = useQuery({
+    queryKey: ["admin-recent-plays", recentPlaysPeriod],
+    queryFn: () =>
+      api.fetchAdminRecentPlays(recentPlaysPeriod, 20).then((result) => result.data),
+    enabled: isAdmin,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
   });
 
   const onlinePlayersQuery = useQuery({
@@ -279,7 +291,7 @@ export function AdminPage() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible) setActiveSection(visible.target.id);
       },
-      { rootMargin: "-15% 0px -70% 0px", threshold: [0, 0.25, 0.5] },
+      { rootMargin: "-120px 0px -65% 0px", threshold: [0, 0.25, 0.5] },
     );
 
     for (const section of ADMIN_SECTIONS) {
@@ -311,48 +323,59 @@ export function AdminPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-6 lg:h-fit">
-          <nav
-            aria-label="Admin sections"
-            className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-surface-2/60 p-2 lg:flex-col lg:overflow-visible"
-          >
-            {ADMIN_SECTIONS.map((section, index) => (
+    <div className="-mx-4 -mt-8 sm:-mx-6">
+      <div className="sticky top-14 z-30 border-b border-line bg-canvas/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6">
+        <nav
+          aria-label="Admin sections"
+          className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto overscroll-x-contain"
+        >
+          <span className="mr-2 hidden shrink-0 text-xs font-semibold uppercase tracking-wider text-muted md:block">
+            Admin
+          </span>
+          {ADMIN_SECTIONS.map((section, index) => (
+            <span key={section.id} className="flex shrink-0 items-center gap-1">
+              {index > 0 && ADMIN_SECTIONS[index - 1].group !== section.group && (
+                <span
+                  aria-hidden="true"
+                  className="mx-1 h-5 border-l border-line"
+                />
+              )}
               <a
-                key={section.id}
                 href={`#${section.id}`}
+                aria-current={activeSection === section.id ? "location" : undefined}
                 onClick={() => setActiveSection(section.id)}
-                className={`shrink-0 rounded-lg px-3 py-2 text-sm transition-colors ${
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   activeSection === section.id
-                    ? "bg-accent text-canvas"
-                    : "text-muted hover:bg-surface-3 hover:text-slate-100"
-                } ${
-                  index > 0 && ADMIN_SECTIONS[index - 1].group !== section.group
-                    ? "lg:mt-3"
-                    : ""
+                    ? "bg-accent/15 text-accent"
+                    : "text-muted hover:bg-surface-2 hover:text-slate-100"
                 }`}
               >
                 {section.label}
               </a>
-            ))}
-          </nav>
-        </aside>
-        <main className="min-w-0 space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold">Administration</h1>
-        <p className="text-sm text-muted">
-          Manage server operations, player accounts, supporter status, scores, clans, and beatmap status.
-        </p>
+            </span>
+          ))}
+        </nav>
+      </div>
+      <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pb-10 pt-6 sm:px-6">
+      <header className="flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+            Server control
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Administration</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted">
+            Monitor activity and manage player accounts, moderation, clans, and beatmap status.
+          </p>
+        </div>
         <a
           href="/phpmyadmin/"
-          className="inline-flex rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-3"
+          className="inline-flex shrink-0 items-center rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium transition-colors hover:border-accent/50 hover:bg-surface-3"
         >
           Open phpMyAdmin
         </a>
       </header>
 
-      <section id="admin-overview" className="scroll-mt-6 space-y-4">
+      <section id="admin-overview" className="scroll-mt-32 space-y-4">
         <h2 className="text-xl font-semibold">Server overview</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Card className="space-y-1">
@@ -411,7 +434,7 @@ export function AdminPage() {
               <button
                 type="submit"
                 disabled={serverAlertMutation.isPending || !serverAlertDraft.trim()}
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
               >
                 {serverAlertMutation.isPending ? "Sending..." : "Send alert"}
               </button>
@@ -423,7 +446,7 @@ export function AdminPage() {
         </Card>
       </section>
 
-      <section id="admin-players" className="scroll-mt-6 space-y-4">
+      <section id="admin-players" className="scroll-mt-32 space-y-4">
         <h2 className="text-xl font-semibold">Players & online status</h2>
         <Card className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -442,7 +465,7 @@ export function AdminPage() {
                 onClick={() => setPlayerListMode("online")}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   playerListMode === "online"
-                    ? "bg-accent text-canvas"
+                    ? "bg-accent text-white"
                     : "border border-line bg-surface-2 hover:bg-surface-3"
                 }`}
               >
@@ -456,7 +479,7 @@ export function AdminPage() {
                 }}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   playerListMode === "offline"
-                    ? "bg-accent text-canvas"
+                    ? "bg-accent text-white"
                     : "border border-line bg-surface-2 hover:bg-surface-3"
                 }`}
               >
@@ -553,7 +576,52 @@ export function AdminPage() {
         </Card>
       </section>
 
-      <section id="admin-top-plays" className="scroll-mt-6 space-y-4">
+      <section id="admin-recent-plays" className="scroll-mt-32 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-xl font-semibold">Recent server plays</h2>
+            <p className="text-sm text-muted">
+              Latest submitted scores across game modes, refreshed every minute.
+            </p>
+          </div>
+          <label className="grid gap-1.5 sm:min-w-44">
+            <span className="text-xs font-medium text-muted">Time range</span>
+            <select
+              value={recentPlaysPeriod}
+              onChange={(event) =>
+                setRecentPlaysPeriod(event.target.value as AdminTopPlayPeriod)
+              }
+              aria-label="Recent plays time range"
+              className="w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
+            >
+              <option value="1h">Last hour</option>
+              <option value="1d">Last 24 hours</option>
+              <option value="1w">Last 7 days</option>
+              <option value="1m">Last 30 days</option>
+              <option value="3m">Last 90 days</option>
+            </select>
+          </label>
+        </div>
+        {recentPlaysQuery.isPending ? (
+          <LoadingState label="Loading recent server plays..." />
+        ) : recentPlaysQuery.error ? (
+          <ErrorState error={recentPlaysQuery.error} />
+        ) : recentPlaysQuery.data.length === 0 ? (
+          <EmptyState label="No plays found in this time range." />
+        ) : (
+          <ul className="space-y-1.5">
+            {recentPlaysQuery.data.map((score) => (
+              <AdminScoreRow
+                key={score.id}
+                score={score}
+                player={score.player}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section id="admin-top-plays" className="scroll-mt-32 space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="text-xl font-semibold">Server top plays</h2>
@@ -632,7 +700,7 @@ export function AdminPage() {
         )}
       </section>
 
-      <section id="admin-clans" className="scroll-mt-6 space-y-4">
+      <section id="admin-clans" className="scroll-mt-32 space-y-4">
         <div>
           <h2 className="text-xl font-semibold">Clan & member lookup</h2>
           <p className="text-sm text-muted">
@@ -734,7 +802,7 @@ export function AdminPage() {
         </Card>
       </section>
 
-      <section id="player-management" className="scroll-mt-6 space-y-4">
+      <section id="player-management" className="scroll-mt-32 space-y-4">
         <h2 className="text-xl font-semibold">Player management</h2>
         <Card className="space-y-4">
           <label className="block space-y-1.5">
@@ -890,7 +958,7 @@ export function AdminPage() {
         )}
       </section>
 
-      <section id="admin-beatmaps" className="scroll-mt-6 space-y-4">
+      <section id="admin-beatmaps" className="scroll-mt-32 space-y-4">
         <h2 className="text-xl font-semibold">Beatmap ranking status</h2>
         <Card className="space-y-4">
           <form
@@ -911,7 +979,7 @@ export function AdminPage() {
               aria-label="Beatmap ID"
               className="min-w-0 flex-1 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
             />
-            <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas">
+            <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white">
               Load beatmap
             </button>
           </form>
@@ -943,7 +1011,6 @@ export function AdminPage() {
           )}
         </Card>
       </section>
-      </main>
       </div>
     </div>
   );
@@ -1329,7 +1396,7 @@ function PlayerManagement({
                 type="button"
                 disabled={pending || reason.trim().length < 3}
                 onClick={onUnrestrict}
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
               >
                 Unrestrict
               </button>
@@ -1373,7 +1440,7 @@ function PlayerManagement({
             type="button"
             disabled={alertPending || !alertDraft.trim()}
             onClick={onSendAlert}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
             {alertPending ? "Sending..." : "Send alert"}
           </button>
@@ -1458,7 +1525,7 @@ function PlayerManagement({
               type="button"
               disabled={supporterPending}
               onClick={() => onGrantSupporter(supporterDurationDays)}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               {supporterPending ? "Updating..." : "Grant / extend"}
             </button>
@@ -1514,7 +1581,7 @@ function PlayerManagement({
             type="button"
             disabled={pending || memoDraft === (user.admin_note ?? "")}
             onClick={() => onSaveMemo(memoDraft)}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
             Save memo
           </button>
@@ -1716,7 +1783,7 @@ function MapManagement({
           type="button"
           disabled={pending}
           onClick={onUpdate}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         >
           Update status
         </button>

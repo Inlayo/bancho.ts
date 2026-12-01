@@ -349,6 +349,12 @@ export const api = {
       mods: mods ?? undefined,
     }),
 
+  fetchAdminRecentPlays: (period: AdminTopPlayPeriod, limit = 20) =>
+    apiGet<ScoreDetail[]>("/v2/admin/recent-plays", {
+      period,
+      limit,
+    }),
+
   deleteCurrentSession: () => apiDelete<null>("/v2/sessions/current"),
 
   updateProfile: (

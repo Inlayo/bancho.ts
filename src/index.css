@@ -7,7 +7,6 @@
 @layer base {
   html {
     @apply bg-canvas font-sans text-slate-100 antialiased;
-    color-scheme: dark;
     /* reserve scrollbar space on both edges so navigating between
        short & tall pages doesn't shift the layout, and the reserved
        strip reads as symmetric framing rather than a stray gap */
@@ -41,44 +40,10 @@
   }
 
   body {
-    @apply min-h-screen bg-canvas;
-    background-image: radial-gradient(
-      ellipse 80% 38rem at 50% -12rem,
-      rgb(129 140 248 / 0.1),
-      transparent
-    );
+    @apply min-h-screen;
   }
 
   ::selection {
     @apply bg-accent/30;
-  }
-
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      scroll-behavior: auto !important;
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-}
-
-@layer utilities {
-  .nav-scrollbar {
-    scrollbar-width: none;
-  }
-
-  .nav-scrollbar::-webkit-scrollbar {
-    display: none;
   }
 }

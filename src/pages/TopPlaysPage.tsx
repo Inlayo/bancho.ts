@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { api } from "@/lib/api/client";
+import { replayDownloadUrl } from "@/lib/assets";
 import type { ScoreDetail } from "@/lib/api/types";
 import {
   formatAccuracy,
@@ -118,7 +119,7 @@ export function TopPlaysPage() {
     <div className="space-y-6">
       <PageHeader
         title="Top Plays"
-        description="Browse standout scores by game mode and mods such as HD, HR, and DT."
+        description="Browse standout scores from across the server."
       />
 
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -167,7 +168,6 @@ function TopPlayRow({ rank, score }: { rank: number; score: ScoreDetail }) {
   const player = score.player;
   const { baseMode, submode } = splitModeId(score.mode);
   const rx = submode === "relax" ? 1 : submode === "autopilot" ? 2 : 0;
-  const modeLabel = modeName(score.mode);
 
   return (
     <Card padded={false} className="overflow-hidden">
@@ -211,9 +211,6 @@ function TopPlayRow({ rank, score }: { rank: number; score: ScoreDetail }) {
           </Link>
 
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
-            <span className="rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-200">
-              {modeLabel}
-            </span>
             <ModBadges mods={score.mods} />
             <span>{formatTimeAgo(score.play_time)}</span>
             <span>·</span>
@@ -223,16 +220,46 @@ function TopPlayRow({ rank, score }: { rank: number; score: ScoreDetail }) {
           </div>
         </div>
 
-        <div className="sm:text-right">
-          <Link
-            to={`/s/${score.id}`}
-            className="block text-lg font-semibold text-accent hover:text-accent-hover"
-          >
-            {formatPerformance(score.pp)}
-          </Link>
-          <p className="text-sm text-muted">{formatNumber(score.score)} score</p>
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <div className="sm:text-right">
+            <Link
+              to={`/s/${score.id}`}
+              className="block text-lg font-semibold text-accent hover:text-accent-hover"
+            >
+              {formatPerformance(score.pp)}
+            </Link>
+            <p className="text-sm text-muted">{formatNumber(score.score)} score</p>
+          </div>
+          {score.grade !== "F" && (
+            <a
+              href={replayDownloadUrl(score.id)}
+              download
+              aria-label={`Download replay for ${player.name}'s score`}
+              title="Download replay"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-2 text-muted transition-colors hover:border-accent/50 hover:bg-surface-3 hover:text-slate-100"
+            >
+              <DownloadReplayIcon />
+            </a>
+          )}
         </div>
       </div>
     </Card>
+  );
+}
+
+function DownloadReplayIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+      aria-hidden
+    >
+      <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" />
+    </svg>
   );
 }

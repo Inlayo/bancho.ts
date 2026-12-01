@@ -15,8 +15,8 @@ interface CardProps {
 export function Card({ children, padded = true, className = "" }: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-line/80 bg-surface/85 shadow-sm shadow-black/10 ${
-        padded ? "px-5 py-5 sm:px-6" : "overflow-hidden"
+      className={`rounded-2xl border border-line bg-surface ${
+        padded ? "px-5 py-4" : "overflow-hidden"
       } ${className}`}
     >
       {children}

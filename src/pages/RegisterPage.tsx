@@ -187,7 +187,7 @@ export function RegisterPage() {
               type="button"
               disabled={!email || isSendingEmail || emailVerified}
               onClick={sendVerificationEmail}
-              className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-canvas transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSendingEmail ? "Sending..." : emailVerified ? "Verified" : "Send"}
             </button>
@@ -208,7 +208,7 @@ export function RegisterPage() {
                 type="button"
                 disabled={!emailToken || isVerifyingEmail}
                 onClick={verifyEmail}
-                className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-canvas transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isVerifyingEmail ? "Checking..." : "Verify"}
               </button>
@@ -251,7 +251,7 @@ export function RegisterPage() {
         <button
           type="submit"
           disabled={isSubmitting || !emailVerified}
-          className="w-full rounded-xl bg-accent px-4 py-2.5 font-semibold text-canvas transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-xl bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting
             ? "Creating account..."

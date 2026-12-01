@@ -26,19 +26,17 @@ export function PillTabs<T extends string | number>({
   grow = false,
 }: PillTabsProps<T>) {
   const activeClass =
-    variant === "accent"
-      ? "bg-accent text-canvas shadow-sm"
-      : "bg-surface-3 text-slate-100 shadow-sm";
+    variant === "accent" ? "bg-accent text-white" : "bg-surface-3 text-slate-100";
 
   return (
-    <div className="flex rounded-full border border-line/70 bg-surface-2 p-1">
+    <div className="flex rounded-xl bg-surface p-1">
       {tabs.map((tab) => (
         <button
           key={String(tab.value)}
           type="button"
           disabled={tab.disabled}
           onClick={() => onChange(tab.value)}
-          className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
             grow ? "flex-1" : ""
           } ${
             value === tab.value

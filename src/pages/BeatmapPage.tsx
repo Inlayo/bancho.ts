@@ -209,14 +209,13 @@ export function BeatmapPage() {
             </span>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <a
               href={`osu://b/${beatmap!.id}`}
-              className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-hover"
+              className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
             >
               osu!direct
             </a>
-            <FavouriteButton setId={beatmap!.set_id} />
             <a
               href={`https://osu.ppy.sh/beatmapsets/${beatmap!.set_id}#osu/${beatmap!.id}`}
               target="_blank"
@@ -225,6 +224,7 @@ export function BeatmapPage() {
             >
               View on osu!
             </a>
+            <FavouriteButton setId={beatmap!.set_id} />
           </div>
         </div>
       </Card>

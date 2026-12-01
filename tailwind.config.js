@@ -2,8 +2,7 @@
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
-    // sharper radius scale than tailwind's default — cards top out
-    // at 12px, controls at 8px, for a tighter, more modern feel
+    // A restrained radius scale keeps cards soft and controls compact.
     borderRadius: {
       none: "0",
       sm: "0.125rem",
@@ -11,23 +10,23 @@ export default {
       md: "0.375rem",
       lg: "0.5rem",
       xl: "0.625rem",
-      "2xl": "0.75rem",
-      "3xl": "1rem",
+      "2xl": "0.875rem",
+      "3xl": "1.25rem",
       full: "9999px",
     },
     extend: {
       colors: {
-        // near-black neutral dark palette with a pastel indigo accent
-        canvas: "#0d0e12",
-        surface: "#15161c",
-        "surface-2": "#1c1e26",
-        "surface-3": "#252833",
-        line: "#282b37",
-        muted: "#9099ad",
+        // Quiet charcoal surfaces with a clear periwinkle accent.
+        canvas: "#0b0d12",
+        surface: "#12151c",
+        "surface-2": "#191d26",
+        "surface-3": "#222733",
+        line: "#2a2f3b",
+        muted: "#9aa3b3",
         accent: {
-          DEFAULT: "#b8c4ff",
-          hover: "#cbd4ff",
-          soft: "#b8c4ff26",
+          DEFAULT: "#b4c0ff",
+          hover: "#cbd3ff",
+          soft: "#b4c0ff26",
         },
       },
       fontFamily: {

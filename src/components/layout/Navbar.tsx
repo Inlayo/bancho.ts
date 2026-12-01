@@ -12,89 +12,107 @@ const NAV_LINKS = [
   { to: "/topplays", label: "Top Plays" },
 ];
 
+function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
+  const linkClass = `whitespace-nowrap rounded-full px-3.5 ${
+    mobile ? "py-1.5" : "py-2"
+  } text-sm font-medium transition-colors`;
+
+  return (
+    <>
+      {NAV_LINKS.map((link) => (
+        <NavLink
+          key={link.to}
+          to={link.to}
+          className={({ isActive }) =>
+            `${linkClass} ${
+              isActive
+                ? "bg-accent/10 text-accent"
+                : "text-muted hover:bg-surface-2 hover:text-slate-100"
+            }`
+          }
+        >
+          {link.label}
+        </NavLink>
+      ))}
+      <a
+        href={discordInviteUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${linkClass} text-muted hover:bg-surface-2 hover:text-slate-100`}
+      >
+        Discord
+      </a>
+    </>
+  );
+}
+
 export function Navbar() {
   const { player, isLoading } = useAuth();
 
   return (
-    // the sticky wrapper paints canvas behind the rounded corners so
-    // scrolling content never peeks through the notches
-    <div className="sticky top-0 z-40 bg-canvas">
-      <header className="rounded-b-2xl border-b border-line bg-surface">
-        <div className="overflow-x-auto overscroll-x-contain">
-          <div className="mx-auto flex h-14 min-w-max w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
-            <Link to="/" className="flex shrink-0 items-center gap-2.5">
-              <span className="text-[15px] font-semibold tracking-tight">
-                {env.appName}
-              </span>
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-xl">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center gap-6">
+          <Link to="/" className="flex shrink-0 items-center gap-3">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-sm font-bold text-canvas shadow-sm shadow-accent/10">
+              {env.appName.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight">
+              {env.appName}
+            </span>
+          </Link>
+
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-1 lg:flex"
+          >
+            <NavigationLinks />
+          </nav>
+
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+            <div className="hidden w-52 md:block lg:w-60">
+              <PlayerSearch />
+            </div>
+
+            <Link
+              to={player ? "/chat" : "/login"}
+              aria-label="Chat"
+              aria-disabled={!player || isLoading}
+              title={player ? "Chat" : "Sign in to use chat"}
+              onClick={(event) => {
+                if (!player || isLoading) event.preventDefault();
+              }}
+              className={`hidden h-10 w-10 place-items-center rounded-xl border border-line/80 transition-colors sm:grid ${
+                player && !isLoading
+                  ? "bg-surface text-slate-100 hover:border-accent/40 hover:bg-surface-2"
+                  : "cursor-not-allowed bg-surface/60 text-muted opacity-50"
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden
+              >
+                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+              </svg>
             </Link>
 
-            <nav className="flex shrink-0 items-center gap-1">
-              {NAV_LINKS.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className={({ isActive }) =>
-                    `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-surface-2 text-slate-100"
-                        : "text-muted hover:text-slate-100"
-                    }`
-                  }
-                >
-                  {link.label}
-                </NavLink>
-              ))}
-              <a
-                href={discordInviteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-slate-100"
-              >
-                Discord
-              </a>
-            </nav>
-
-            <div className="ml-auto flex shrink-0 items-center gap-3">
-              <div className="w-64 max-w-xs">
-                <PlayerSearch />
-              </div>
-
-              <Link
-                to={player ? "/chat" : "/login"}
-                aria-label="Chat"
-                aria-disabled={!player || isLoading}
-                title={player ? "Chat" : "Sign in to use chat"}
-                onClick={(event) => {
-                  if (!player || isLoading) event.preventDefault();
-                }}
-                className={`flex h-9 w-9 items-center justify-center rounded-lg border border-line transition-colors ${
-                  player && !isLoading
-                    ? "text-slate-100 hover:border-accent/60 hover:bg-surface-2"
-                    : "cursor-not-allowed text-muted opacity-50"
-                }`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-5 w-5"
-                  aria-hidden
-                >
-                  <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
-                </svg>
-              </Link>
-
-              <div className="flex items-center gap-2">
-                <UserMenu />
-              </div>
-            </div>
+            <UserMenu />
           </div>
         </div>
-      </header>
 
-    </div>
+        <nav
+          aria-label="Mobile navigation"
+          className="nav-scrollbar -mx-1 flex gap-1 overflow-x-auto pb-3 lg:hidden"
+        >
+          <NavigationLinks mobile />
+        </nav>
+      </div>
+    </header>
   );
 }

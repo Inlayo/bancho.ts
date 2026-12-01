@@ -82,7 +82,7 @@ export function VerifyEmailPage() {
             </p>
             <Link
               to="/login"
-              className="mt-5 inline-block rounded-xl bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-accent-hover"
+              className="mt-5 inline-block rounded-xl bg-accent px-5 py-2.5 font-semibold text-canvas transition-colors hover:bg-accent-hover"
             >
               Sign in
             </Link>
@@ -100,7 +100,7 @@ export function VerifyEmailPage() {
                 <button
                   type="submit"
                   disabled={isResending}
-                  className="rounded-xl bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-accent px-5 py-2.5 font-semibold text-canvas transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isResending ? "Sending..." : "Send a new link"}
                 </button>

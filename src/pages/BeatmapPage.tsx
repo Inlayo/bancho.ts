@@ -212,7 +212,7 @@ export function BeatmapPage() {
           <div className="flex gap-2">
             <a
               href={`osu://b/${beatmap!.id}`}
-              className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+              className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-hover"
             >
               osu!direct
             </a>

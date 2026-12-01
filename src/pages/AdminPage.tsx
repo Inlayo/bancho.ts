@@ -325,7 +325,7 @@ export function AdminPage() {
                 onClick={() => setActiveSection(section.id)}
                 className={`shrink-0 rounded-lg px-3 py-2 text-sm transition-colors ${
                   activeSection === section.id
-                    ? "bg-accent text-white"
+                    ? "bg-accent text-canvas"
                     : "text-muted hover:bg-surface-3 hover:text-slate-100"
                 } ${
                   index > 0 && ADMIN_SECTIONS[index - 1].group !== section.group
@@ -411,7 +411,7 @@ export function AdminPage() {
               <button
                 type="submit"
                 disabled={serverAlertMutation.isPending || !serverAlertDraft.trim()}
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
               >
                 {serverAlertMutation.isPending ? "Sending..." : "Send alert"}
               </button>
@@ -442,7 +442,7 @@ export function AdminPage() {
                 onClick={() => setPlayerListMode("online")}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   playerListMode === "online"
-                    ? "bg-accent text-white"
+                    ? "bg-accent text-canvas"
                     : "border border-line bg-surface-2 hover:bg-surface-3"
                 }`}
               >
@@ -456,7 +456,7 @@ export function AdminPage() {
                 }}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   playerListMode === "offline"
-                    ? "bg-accent text-white"
+                    ? "bg-accent text-canvas"
                     : "border border-line bg-surface-2 hover:bg-surface-3"
                 }`}
               >
@@ -911,7 +911,7 @@ export function AdminPage() {
               aria-label="Beatmap ID"
               className="min-w-0 flex-1 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm"
             />
-            <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white">
+            <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas">
               Load beatmap
             </button>
           </form>
@@ -1329,7 +1329,7 @@ function PlayerManagement({
                 type="button"
                 disabled={pending || reason.trim().length < 3}
                 onClick={onUnrestrict}
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
               >
                 Unrestrict
               </button>
@@ -1373,7 +1373,7 @@ function PlayerManagement({
             type="button"
             disabled={alertPending || !alertDraft.trim()}
             onClick={onSendAlert}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
           >
             {alertPending ? "Sending..." : "Send alert"}
           </button>
@@ -1458,7 +1458,7 @@ function PlayerManagement({
               type="button"
               disabled={supporterPending}
               onClick={() => onGrantSupporter(supporterDurationDays)}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
             >
               {supporterPending ? "Updating..." : "Grant / extend"}
             </button>
@@ -1514,7 +1514,7 @@ function PlayerManagement({
             type="button"
             disabled={pending || memoDraft === (user.admin_note ?? "")}
             onClick={() => onSaveMemo(memoDraft)}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
           >
             Save memo
           </button>
@@ -1716,7 +1716,7 @@ function MapManagement({
           type="button"
           disabled={pending}
           onClick={onUpdate}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-canvas disabled:opacity-50"
         >
           Update status
         </button>

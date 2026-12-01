@@ -230,7 +230,7 @@ export function ChatPage() {
                   type="button"
                   disabled={!player}
                   onClick={() => setShowNewConversation(true)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span aria-hidden>+</span>
                   New conversation
@@ -272,7 +272,7 @@ export function ChatPage() {
                         className="h-10 w-10 rounded-xl border border-line bg-surface-2 object-cover"
                       />
                       {thread.unread_count > 0 && (
-                        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-surface-2 bg-accent px-1 text-[10px] font-bold text-white">
+                        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-surface-2 bg-accent px-1 text-[10px] font-bold text-canvas">
                           {thread.unread_count > 99 ? "99+" : thread.unread_count}
                         </span>
                       )}
@@ -407,7 +407,7 @@ export function ChatPage() {
                       <button
                         type="submit"
                         disabled={!player || !draft.trim() || dmMessagesPending}
-                        className="rounded-xl bg-accent px-3 py-1.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-xl bg-accent px-3 py-1.5 font-semibold text-canvas disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         Send
                       </button>

@@ -64,13 +64,13 @@ export function UserMenu() {
       <div className="flex items-center gap-2">
         <Link
           to="/login"
-          className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-slate-100"
+          className="whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-slate-100"
         >
           Sign in
         </Link>
         <Link
           to="/register"
-          className="whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+          className="whitespace-nowrap rounded-full bg-accent px-3.5 py-2 text-sm font-semibold text-canvas transition-colors hover:bg-accent-hover"
         >
           Register
         </Link>
@@ -85,11 +85,11 @@ export function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-surface-2"
+        className="flex items-center gap-2 rounded-full px-2 py-1 transition-colors hover:bg-surface-2"
       >
         <Avatar
           playerId={player.id}
-          className="h-8 w-8 rounded-lg bg-surface-2 object-cover"
+          className="h-8 w-8 rounded-full bg-surface-2 object-cover"
         />
         <span className="hidden whitespace-nowrap text-sm font-medium sm:block">
           {player.name}
@@ -102,7 +102,7 @@ export function UserMenu() {
           <div
             ref={menuRef}
             style={{ top: menuPosition.top, right: menuPosition.right }}
-            className="fixed z-50 w-44 overflow-hidden rounded-xl border border-line bg-surface-2 shadow-xl"
+            className="fixed z-50 w-48 overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-2xl shadow-black/30"
           >
             <Link
               to={`/u/${player.id}`}

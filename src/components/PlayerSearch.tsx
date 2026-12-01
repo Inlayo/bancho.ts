@@ -133,9 +133,23 @@ export function PlayerSearch({
 
   return (
     <div ref={containerRef} className="relative">
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </svg>
       <input
         ref={inputRef}
         type="search"
+        aria-label="Search players"
         value={query}
         placeholder={placeholder}
         onChange={(event) => {
@@ -159,7 +173,7 @@ export function PlayerSearch({
             setActiveIndex(-1);
           }
         }}
-        className="w-full rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-sm placeholder:text-muted focus:border-accent focus:outline-none"
+        className="w-full rounded-xl border border-line/80 bg-surface-2/80 py-2 pl-9 pr-3 text-sm placeholder:text-muted focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10"
       />
 
       {open &&

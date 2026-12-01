@@ -70,7 +70,7 @@ function getRouteMeta(pathname: string, appName: string): RouteMeta {
       description: `View beatmap details, difficulty settings, rankings, leaderboard scores, and favourites on ${appName}.`,
     };
   }
-  if (pathname.startsWith("/s/")) {
+  if (pathname.startsWith("/score/")) {
     return {
       title: "Score",
       description: `View score details, accuracy, performance points, modifiers, replay, player, and beatmap information on ${appName}.`,

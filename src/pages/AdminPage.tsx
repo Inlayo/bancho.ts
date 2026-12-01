@@ -1222,7 +1222,7 @@ function AdminScoreRow({
         </p>
         <p className="text-xs text-muted">{formatAdminNumber(score.score)}</p>
         <Link
-          to={`/s/${score.id}`}
+          to={`/score/${score.id}`}
           className="text-xs text-accent hover:text-accent-hover"
         >
           View

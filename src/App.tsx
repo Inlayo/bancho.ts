@@ -43,7 +43,7 @@ export default function App() {
         <Route path="/clan/:clanId" element={<ClanPage />} />
         <Route path="/u/:playerId" element={<PlayerPage />} />
         <Route path="/b/:mapId" element={<BeatmapPage />} />
-        <Route path="/s/:scoreId" element={<ScorePage />} />
+        <Route path="/score/:scoreId" element={<ScorePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />

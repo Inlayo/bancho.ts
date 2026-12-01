@@ -296,7 +296,7 @@ function MapLeaderboard({ mapId, modeId }: { mapId: number; modeId: number }) {
           {data.map((score, index) => (
             <tr
               key={score.id}
-              onClick={() => navigate(`/s/${score.id}`)}
+              onClick={() => navigate(`/score/${score.id}`)}
               title="View score details"
               className="cursor-pointer border-b border-line/50 last:border-b-0 hover:bg-surface-2"
             >

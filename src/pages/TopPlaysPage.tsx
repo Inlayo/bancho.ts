@@ -223,7 +223,7 @@ function TopPlayRow({ rank, score }: { rank: number; score: ScoreDetail }) {
         <div className="flex items-center justify-between gap-3 sm:justify-end">
           <div className="sm:text-right">
             <Link
-              to={`/s/${score.id}`}
+              to={`/score/${score.id}`}
               className="block text-lg font-semibold text-accent hover:text-accent-hover"
             >
               {formatPerformance(score.pp)}

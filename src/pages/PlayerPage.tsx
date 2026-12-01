@@ -567,7 +567,7 @@ function ScoreRow({ score, modeId }: { score: PlayerScore; modeId: number }) {
     // (the beatmap title) sit above it on the z axis
     <li className="relative flex items-center gap-3.5 overflow-hidden rounded-xl border border-line bg-surface pr-4 transition-colors hover:bg-surface-2">
       <Link
-        to={`/s/${score.id}`}
+        to={`/score/${score.id}`}
         className="absolute inset-0"
         aria-label="View score details"
       />

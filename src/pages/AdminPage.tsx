@@ -237,6 +237,14 @@ export function AdminPage() {
     enabled: selectedMapId !== null && isAdmin,
   });
 
+  useEffect(() => {
+    if (selectedUserId === null) return;
+    document.getElementById("player-management")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [selectedUserId]);
+
   const userMutation = useMutation({
     mutationFn: (operation: Promise<unknown>) => operation,
     onSuccess: async () => {

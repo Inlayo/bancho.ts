@@ -31,17 +31,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: [
-          "Sniglet",
-          "ui-sans-serif",
-          "system-ui",
-          "-apple-system",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Arial",
-          "sans-serif",
-        ],
+        sans: ["Sniglet", "system-ui"],
       },
     },
   },

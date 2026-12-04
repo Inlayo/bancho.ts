@@ -22,7 +22,7 @@ function getRouteMeta(pathname: string, appName: string): RouteMeta {
     return {
       title: "Home",
       description:
-        `Play osu! on the ${appName} private osu! server, set scores, and browse rankings, player profiles, beatmaps, and top plays.`,
+        `Play osu! on ${appName}'s osu! private server, set scores, and climb global leaderboards for vanilla, relax, and autopilot.`,
     };
   }
   if (pathname === "/leaderboard") {
@@ -180,7 +180,9 @@ export function usePageMeta({
 }: PageMeta) {
   useEffect(() => {
     const routeMeta = getRouteMeta(window.location.pathname, env.appName);
-    const pageTitle = `${title ?? routeMeta.title} · ${env.appName}`;
+    const pageTitle = window.location.pathname === "/"
+      ? title ?? `${env.appName}'s osu! private server`
+      : `${title ?? routeMeta.title} · ${env.appName}`;
     const pageDescription = description ?? routeMeta.description;
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
     const pageType = type ?? routeMeta.type ?? "website";

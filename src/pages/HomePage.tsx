@@ -10,9 +10,9 @@ import { usePageTitle } from "@/lib/usePageTitle";
 
 export function HomePage() {
   const { isLoading: isRestoringSession } = useAuth();
-  usePageTitle("Home", {
+  usePageTitle(`${env.appName}'s osu! private server`, {
     description:
-      "Connect the osu! client to Inlayo, create an account, set scores, and browse rankings, profiles, beatmaps, and top plays.",
+      `Play osu! on ${env.appName}'s osu! private server, set scores, and climb global leaderboards for vanilla, relax, and autopilot.`,
   });
 
   const { data: stats } = useQuery({
@@ -47,11 +47,11 @@ export function HomePage() {
           className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-accent/20 blur-3xl"
         />
         <h1 className="relative z-10 text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
-          Welcome to <span className="text-accent">{env.appName}</span>
+          <span className="text-accent">{env.appName}'s osu! private server</span>
         </h1>
         <p className="relative z-10 mx-auto mt-4 max-w-xl text-muted">
-          A private osu! server with global leaderboards for vanilla, relax
-          and autopilot — jump in and start setting scores.
+          Set scores and climb global leaderboards for vanilla, relax, and
+          autopilot.
         </p>
 
         <div className="relative z-10 mt-8 flex items-center justify-center gap-3">

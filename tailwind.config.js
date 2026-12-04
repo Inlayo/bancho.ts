@@ -32,8 +32,7 @@ export default {
       },
       fontFamily: {
         sans: [
-          "Inter Variable",
-          "Inter",
+          "Sniglet",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",

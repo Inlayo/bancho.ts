@@ -348,8 +348,8 @@ async function getMetadata(pathname, searchParams = new URLSearchParams()) {
 
   const pageMetadata = {
     "/": {
-      title: `${appName} · Private osu! server`,
-      description: `Play osu! on the ${appName} private osu! server, set scores, and browse rankings, player profiles, beatmaps, and top plays.`,
+      title: `${appName}'s osu! private server`,
+      description: `Play osu! on ${appName}'s osu! private server, set scores, and climb global leaderboards for vanilla, relax, and autopilot.`,
       type: "website",
     },
     "/login": {

@@ -14,8 +14,8 @@
 
 .player-activity-marquee {
   display: block;
-  width: 100%;
-  max-width: 32rem;
+  width: max-content;
+  max-width: min(100%, 32rem);
   overflow: hidden;
   white-space: nowrap;
 }
@@ -31,7 +31,7 @@
   width: max-content;
 }
 
-.player-activity-track > span {
+.player-activity-track-scrolling > span {
   padding-right: 3rem;
 }
 

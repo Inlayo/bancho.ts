@@ -70,7 +70,7 @@ function ActivityMarquee({ text }: { text: string }) {
   return (
     <span
       ref={viewportRef}
-      className="player-activity-marquee"
+      className="player-activity-marquee text-emerald-300"
       title={text}
       aria-label={text}
       tabIndex={isOverflowing ? 0 : undefined}
@@ -291,14 +291,12 @@ export function PlayerPage() {
               </div>
               <p className="flex min-w-0 max-w-full items-center gap-2 text-sm text-muted">
                 {isOnline && statusQuery.data ? (
-                  <span className="min-w-0 flex-1 text-emerald-300">
-                    <ActivityMarquee
-                      text={describeStatus(
-                        statusQuery.data.action,
-                        statusQuery.data.info_text,
-                      )}
-                    />
-                  </span>
+                  <ActivityMarquee
+                    text={describeStatus(
+                      statusQuery.data.action,
+                      statusQuery.data.info_text,
+                    )}
+                  />
                 ) : (
                   <span className="shrink-0">
                     {`Last seen ${formatTimeAgo(player.latest_activity)}`}

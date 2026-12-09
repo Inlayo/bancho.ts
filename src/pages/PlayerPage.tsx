@@ -46,6 +46,46 @@ const ROLE_BADGES = [
 
 type ScoresTab = ScoreScope | "most_played";
 
+function ActivityMarquee({ text }: { text: string }) {
+  const viewportRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const content = textRef.current;
+    if (!viewport || !content) return;
+
+    const measure = () => {
+      setIsOverflowing(content.scrollWidth > viewport.clientWidth + 1);
+    };
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [text]);
+
+  return (
+    <span
+      ref={viewportRef}
+      className="player-activity-marquee"
+      title={text}
+      aria-label={text}
+      tabIndex={isOverflowing ? 0 : undefined}
+    >
+      <span
+        className={`player-activity-track${isOverflowing ? " player-activity-track-scrolling" : ""}`}
+        aria-hidden="true"
+      >
+        <span ref={textRef}>{text}</span>
+        {isOverflowing && <span>{text}</span>}
+      </span>
+    </span>
+  );
+}
+
 const SCORE_TABS: { tab: ScoresTab; label: string }[] = [
   { tab: "best", label: "Top Play" },
   { tab: "recent", label: "Recent Play" },
@@ -216,10 +256,10 @@ export function PlayerPage() {
           />
         </div>
         <div className="flex min-h-[4.75rem] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-3.5 sm:px-6">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
             <div className="w-20 shrink-0" aria-hidden />
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <Flag countryCode={player.country} className="h-5 w-7" />
                 {clanQuery.data && (
                   <Link
@@ -229,7 +269,7 @@ export function PlayerPage() {
                     [{clanQuery.data.tag}]
                   </Link>
                 )}
-                <h1 className="text-xl font-semibold">{player.name}</h1>
+                <h1 className="truncate text-xl font-semibold">{player.name}</h1>
                 <span
                   title={isOnline ? "Online" : "Offline"}
                   className={`h-3 w-3 rounded-full ${
@@ -249,18 +289,24 @@ export function PlayerPage() {
                   ),
                 )}
               </div>
-              <p className="text-sm text-muted">
+              <p className="flex min-w-0 max-w-full items-center gap-2 text-sm text-muted">
                 {isOnline && statusQuery.data ? (
-                  <span className="text-emerald-300">
-                    {describeStatus(
-                      statusQuery.data.action,
-                      statusQuery.data.info_text,
-                    )}
+                  <span className="min-w-0 flex-1 text-emerald-300">
+                    <ActivityMarquee
+                      text={describeStatus(
+                        statusQuery.data.action,
+                        statusQuery.data.info_text,
+                      )}
+                    />
                   </span>
                 ) : (
-                  `Last seen ${formatTimeAgo(player.latest_activity)}`
+                  <span className="shrink-0">
+                    {`Last seen ${formatTimeAgo(player.latest_activity)}`}
+                  </span>
                 )}
-                {" · "}joined {formatTimeAgo(player.creation_time)}
+                <span className="shrink-0">
+                  · joined {formatTimeAgo(player.creation_time)}
+                </span>
               </p>
             </div>
           </div>

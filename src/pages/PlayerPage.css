@@ -12,7 +12,49 @@
   animation-play-state: paused;
 }
 
+.player-activity-marquee {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.player-activity-marquee:focus-visible {
+  border-radius: 0.125rem;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.player-activity-track {
+  display: inline-flex;
+  width: max-content;
+}
+
+.player-activity-track > span {
+  padding-right: 3rem;
+}
+
+.player-activity-track-scrolling {
+  animation: player-activity-scroll 14s linear infinite;
+}
+
+.player-activity-marquee:hover .player-activity-track-scrolling,
+.player-activity-marquee:focus .player-activity-track-scrolling {
+  animation-play-state: paused;
+}
+
 @keyframes score-title-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes player-activity-scroll {
   from {
     transform: translateX(0);
   }
@@ -25,5 +67,13 @@
 @media (prefers-reduced-motion: reduce) {
   .score-title-track-scrolling {
     animation: none;
+  }
+
+  .player-activity-track-scrolling {
+    animation: none;
+  }
+
+  .player-activity-marquee:focus {
+    overflow-x: auto;
   }
 }

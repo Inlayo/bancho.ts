@@ -9,13 +9,6 @@ import { AuthProvider } from "@/lib/auth";
 
 import "@/index.css";
 
-const googleFonts = document.createElement("link");
-googleFonts.rel = "stylesheet";
-googleFonts.href =
-  "https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap";
-googleFonts.crossOrigin = "anonymous";
-document.head.appendChild(googleFonts);
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

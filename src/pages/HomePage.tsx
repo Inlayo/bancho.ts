@@ -47,7 +47,7 @@ export function HomePage() {
           className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-accent/20 blur-3xl"
         />
         <h1 className="relative z-10 text-4xl font-semibold tracking-tight sm:text-[2.75rem]">
-          <span className="text-accent">{env.appName}'s osu! private server</span>
+          <span className="text-accent">{env.appName}</span>'s osu! private server
         </h1>
         <p className="relative z-10 mx-auto mt-4 max-w-xl text-muted">
           Set scores and climb global leaderboards for vanilla, relax, and

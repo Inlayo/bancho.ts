@@ -16,6 +16,15 @@ export default {
       full: "9999px",
     },
     extend: {
+      fontWeight: {
+        light: "400",
+        normal: "400",
+        medium: "400",
+        semibold: "400",
+        bold: "400",
+        extrabold: "400",
+        black: "400",
+      },
       colors: {
         // near-black neutral dark palette with a pastel indigo accent
         canvas: "#0d0e12",

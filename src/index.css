@@ -41,6 +41,11 @@
     @apply min-h-screen;
   }
 
+  #root,
+  #root * {
+    font-weight: 400 !important;
+  }
+
   ::selection {
     @apply bg-accent/30;
   }

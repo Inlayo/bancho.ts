@@ -278,7 +278,11 @@ function renderNodes(nodes: BbCodeNode[], playerName: string): ReactNode[] {
     const key = `${node.name}-${index}`;
     switch (node.name) {
       case "b":
-        return <strong key={key}>{children}</strong>;
+        return (
+          <strong key={key} className="font-normal">
+            {children}
+          </strong>
+        );
       case "i":
         return <em key={key}>{children}</em>;
       case "u":

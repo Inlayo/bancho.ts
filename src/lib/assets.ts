@@ -14,11 +14,6 @@ export function beatmapCoverUrl(setId: number): string {
   return `https://assets.ppy.sh/beatmaps/${setId}/covers/cover.jpg`;
 }
 
-/** Tall beatmap set card, served from osu!'s asset cdn. */
-export function beatmapCardUrl(setId: number): string {
-  return `https://assets.ppy.sh/beatmaps/${setId}/covers/card@2x.jpg`;
-}
-
 /** Small beatmap set thumbnail, served from osu!'s asset cdn. */
 export function beatmapThumbnailUrl(setId: number): string {
   return `https://b.ppy.sh/thumb/${setId}l.jpg`;

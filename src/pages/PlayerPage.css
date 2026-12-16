@@ -14,8 +14,10 @@
 
 .player-activity-marquee {
   display: block;
+  flex: 0 1 auto;
   width: max-content;
-  max-width: min(100%, 32rem);
+  max-width: min(100%, 20rem);
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
 }

@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Card } from "@/components/ui/Card";
 import { api } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/http";
-import { beatmapCoverUrl } from "@/lib/assets";
+import { beatmapCardUrl, beatmapCoverUrl } from "@/lib/assets";
 import {
   formatAccuracy,
   formatMapLength,
@@ -156,7 +156,7 @@ export function BeatmapPage() {
       <Card padded={false}>
         <div className="relative h-44">
           <img
-            src={beatmapCoverUrl(beatmap!.set_id)}
+            src={beatmapCardUrl(beatmap!.set_id)}
             alt=""
             className="h-full w-full object-cover"
             onError={(event) => {

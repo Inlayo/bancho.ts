@@ -178,7 +178,7 @@ export function BeatmapPage() {
               <ScrollingText
                 text={`${beatmap!.artist} - ${beatmap!.title} [${beatmap!.version}]`}
                 minLength={32}
-                maxWidth="min(100%, 24rem)"
+                maxVisibleCharacters={null}
               />
             </h1>
             <p className="mt-0.5 text-sm text-muted">

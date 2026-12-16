@@ -5,33 +5,50 @@ export function ScrollingText({
   text,
   className = "",
   minLength = 32,
-  maxWidth,
+  maxVisibleCharacters = 32,
 }: {
   text: string;
   className?: string;
   minLength?: number;
-  maxWidth?: string;
+  maxVisibleCharacters?: number | null;
 }) {
   const viewportRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
+  const prefixRef = useRef<HTMLSpanElement>(null);
   const [overflows, setOverflows] = useState(false);
-  const shouldScroll = overflows && text.trim().length >= minLength;
+  const [viewportMaxWidth, setViewportMaxWidth] = useState<string>();
+  const shouldScroll = overflows && text.trim().length > minLength;
 
   useEffect(() => {
     const viewport = viewportRef.current;
     const content = contentRef.current;
+    const prefix = prefixRef.current;
     if (!viewport || !content) return;
 
     const measure = () => {
-      setOverflows(content.scrollWidth > viewport.clientWidth + 1);
+      const needsCharacterWindow =
+        maxVisibleCharacters !== null &&
+        text.trim().length > maxVisibleCharacters;
+      const prefixWidth = needsCharacterWindow
+        ? prefix?.getBoundingClientRect().width
+        : undefined;
+      setViewportMaxWidth(
+        prefixWidth !== undefined ? `${prefixWidth}px` : undefined,
+      );
+      setOverflows(
+        needsCharacterWindow && prefixWidth !== undefined
+          ? content.scrollWidth > prefixWidth + 1
+          : content.scrollWidth > viewport.clientWidth + 1,
+      );
     };
     measure();
 
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);
     observer.observe(content);
+    if (prefix) observer.observe(prefix);
     return () => observer.disconnect();
-  }, [text]);
+  }, [maxVisibleCharacters, text]);
 
   return (
     <span
@@ -39,8 +56,14 @@ export function ScrollingText({
       className={`scrolling-text ${className}`}
       title={text}
       aria-label={text}
-      style={maxWidth ? { maxWidth } : undefined}
+      style={viewportMaxWidth ? { maxWidth: viewportMaxWidth } : undefined}
     >
+      {maxVisibleCharacters !== null &&
+        text.trim().length > maxVisibleCharacters && (
+          <span ref={prefixRef} className="scrolling-text-measure" aria-hidden="true">
+            {text.slice(0, maxVisibleCharacters)}
+          </span>
+        )}
       <span
         className={`scrolling-text-track${shouldScroll ? " scrolling-text-track-active" : ""}`}
         aria-hidden="true"

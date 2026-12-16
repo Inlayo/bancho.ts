@@ -1,8 +1,17 @@
 .scrolling-text {
   display: block;
+  position: relative;
   min-width: 0;
   width: 100%;
   overflow: hidden;
+  white-space: nowrap;
+}
+
+.scrolling-text-measure {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
   white-space: nowrap;
 }
 

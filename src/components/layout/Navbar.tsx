@@ -4,7 +4,6 @@ import { PlayerSearch } from "@/components/PlayerSearch";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { useAuth } from "@/lib/auth";
 import { env } from "@/lib/env";
-import { discordInviteUrl } from "@/lib/links";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -44,14 +43,12 @@ export function Navbar() {
                   {link.label}
                 </NavLink>
               ))}
-              <a
-                href={discordInviteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <NavLink
+                to="/discord"
                 className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-slate-100"
               >
                 Discord
-              </a>
+              </NavLink>
             </nav>
 
             <div className="ml-auto flex shrink-0 items-center gap-3">

@@ -566,7 +566,7 @@ function BeatmapTitle({
     <Link
       to={to}
       aria-label={`${label} [${version}]`}
-      className="relative z-10 block min-w-0 max-w-[min(68vw,26rem)] truncate font-medium hover:text-accent"
+      className="relative z-10 block min-w-0 max-w-full truncate font-medium hover:text-accent"
     >
       {label} <span className="text-muted">[{version}]</span>
     </Link>
@@ -680,7 +680,7 @@ function MostPlayedRow({ map, modeId }: { map: MostPlayedMap; modeId: number }) 
         </Link>
         <p className="mt-0.5 text-xs text-muted">mapped by {map.creator}</p>
       </div>
-      <div className="text-right">
+      <div className="shrink-0 text-right">
         <p className="font-bold">{formatNumber(map.plays)}</p>
         <p className="text-xs text-muted">plays</p>
       </div>

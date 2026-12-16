@@ -155,16 +155,16 @@ export function BeatmapPage() {
     <div className="space-y-6">
       {/* map header */}
       <Card padded={false}>
-        <div className="relative">
+        <div className="relative h-44 overflow-hidden">
           <img
             src={beatmapCardUrl(beatmap!.set_id)}
             alt=""
-            className="block h-auto w-full"
+            className="h-full w-full object-cover"
             onError={(event) => {
               event.currentTarget.style.display = "none";
             }}
           />
-          <div className="absolute inset-0 bg-surface/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-surface/55 via-surface/40 to-surface/20" />
           <span
             className={`absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-semibold ${statusDisplay.colorClass}`}
           >

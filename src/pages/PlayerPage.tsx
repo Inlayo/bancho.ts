@@ -675,10 +675,11 @@ function MostPlayedRow({ map, modeId }: { map: MostPlayedMap; modeId: number }) 
       <div className="min-w-0 flex-1 py-2">
         <Link
           to={`/b/${map.id}?mode=${baseMode}&rx=${rx}`}
-          className="block truncate font-medium hover:text-accent"
+          className="block min-w-0 font-medium hover:text-accent"
         >
-          {map.artist} - {map.title}{" "}
-          <span className="text-muted">[{map.version}]</span>
+          <ScrollingText
+            text={`${map.artist} - ${map.title} [${map.version}]`}
+          />
         </Link>
         <p className="mt-0.5 text-xs text-muted">mapped by {map.creator}</p>
       </div>

@@ -9,6 +9,13 @@
 .scrolling-text-track {
   display: inline-flex;
   width: max-content;
+  white-space: nowrap;
+}
+
+.scrolling-text-track > span {
+  display: block;
+  flex: none;
+  width: max-content;
 }
 
 .scrolling-text-track-active {
@@ -16,7 +23,6 @@
 }
 
 .scrolling-text-track-active > span {
-  flex: none;
   padding-right: 3rem;
 }
 
@@ -30,8 +36,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .scrolling-text-track-active {
-    animation: none;
-  }
-}

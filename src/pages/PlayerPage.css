@@ -27,11 +27,6 @@
   animation: player-activity-scroll 14s linear infinite;
 }
 
-.player-activity-marquee:hover .player-activity-track-scrolling,
-.player-activity-marquee:focus .player-activity-track-scrolling {
-  animation-play-state: paused;
-}
-
 @keyframes player-activity-scroll {
   from {
     transform: translateX(0);
@@ -42,12 +37,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .player-activity-track-scrolling {
-    animation: none;
-  }
-
-  .player-activity-marquee:focus {
-    overflow-x: auto;
-  }
-}

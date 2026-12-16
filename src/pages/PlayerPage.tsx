@@ -6,6 +6,7 @@ import "./PlayerPage.css";
 import { Avatar } from "@/components/Avatar";
 import { FriendButton } from "@/components/FriendButton";
 import { BeatmapThumb } from "@/components/BeatmapThumb";
+import { ScrollingText } from "@/components/ScrollingText";
 import { Flag } from "@/components/Flag";
 import { GradeBadge } from "@/components/GradeBadge";
 import { ModBadges } from "@/components/ModBadges";
@@ -560,23 +561,7 @@ function ScrollingBeatmapTitle({
   version: string;
   to: string;
 }) {
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const trackRef = useRef<HTMLSpanElement>(null);
-  const [overflows, setOverflows] = useState(false);
   const label = `${artist} - ${title}`;
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const track = trackRef.current;
-    if (!container || !track) return;
-
-    const measure = () => setOverflows(track.scrollWidth > container.clientWidth + 1);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(container);
-    observer.observe(track);
-    return () => observer.disconnect();
-  }, [label]);
 
   return (
     <Link
@@ -584,19 +569,7 @@ function ScrollingBeatmapTitle({
       aria-label={`${label} [${version}]`}
       className="relative z-10 flex min-w-0 max-w-[min(68vw,26rem)] items-center gap-2 font-medium hover:text-accent"
     >
-      <span ref={containerRef} className="min-w-0 overflow-hidden whitespace-nowrap">
-        <span
-          ref={trackRef}
-          className={overflows ? "score-title-track score-title-track-scrolling" : "block"}
-        >
-          <span>{label}</span>
-          {overflows && (
-            <span aria-hidden="true">
-              {label}
-            </span>
-          )}
-        </span>
-      </span>
+      <ScrollingText text={label} className="flex-1" />
       <span className="shrink-0 text-muted">[{version}]</span>
     </Link>
   );

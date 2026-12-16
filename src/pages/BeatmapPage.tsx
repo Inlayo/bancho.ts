@@ -7,6 +7,7 @@ import { Flag } from "@/components/Flag";
 import { GradeBadge } from "@/components/GradeBadge";
 import { ModBadges } from "@/components/ModBadges";
 import { ModeSwitcher } from "@/components/ModeSwitcher";
+import { ScrollingText } from "@/components/ScrollingText";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Card } from "@/components/ui/Card";
 import { api } from "@/lib/api/client";
@@ -154,11 +155,11 @@ export function BeatmapPage() {
     <div className="space-y-6">
       {/* map header */}
       <Card padded={false}>
-        <div className="relative h-44">
+        <div className="relative">
           <img
             src={beatmapCardUrl(beatmap!.set_id)}
             alt=""
-            className="h-full w-full object-cover"
+            className="block h-auto w-full"
             onError={(event) => {
               event.currentTarget.style.display = "none";
             }}
@@ -173,8 +174,8 @@ export function BeatmapPage() {
 
         <div className="space-y-4 px-5 pb-5 sm:px-6">
           <div className="-mt-10 relative">
-            <h1 className="text-xl font-semibold drop-shadow">
-              {beatmap!.artist} - {beatmap!.title}
+            <h1 className="min-w-0 text-xl font-semibold drop-shadow">
+              <ScrollingText text={`${beatmap!.artist} - ${beatmap!.title}`} />
             </h1>
             <p className="mt-1 text-sm text-muted">
               <span className="font-medium text-slate-200">

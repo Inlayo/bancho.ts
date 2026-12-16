@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { Flag } from "@/components/Flag";
 import { GradeBadge } from "@/components/GradeBadge";
 import { ModBadges } from "@/components/ModBadges";
+import { ScrollingText } from "@/components/ScrollingText";
 import { ErrorState, LoadingState } from "@/components/states";
 import { Card } from "@/components/ui/Card";
 import { api } from "@/lib/api/client";
@@ -73,10 +74,12 @@ export function ScorePage() {
           <div className="absolute inset-x-5 bottom-3">
             <Link
               to={`/b/${beatmap.id}?mode=${splitModeId(score.mode).baseMode}&rx=${splitModeId(score.mode).submode === "relax" ? 1 : splitModeId(score.mode).submode === "autopilot" ? 2 : 0}`}
-              className="block truncate text-lg font-semibold hover:text-accent"
+              className="flex min-w-0 items-center text-lg font-semibold hover:text-accent"
             >
-              {beatmap.artist} - {beatmap.title}{" "}
-              <span className="text-muted">[{beatmap.version}]</span>
+              <ScrollingText
+                className="flex-1"
+                text={`${beatmap.artist} - ${beatmap.title} [${beatmap.version}]`}
+              />
             </Link>
           </div>
         </div>

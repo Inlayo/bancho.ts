@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { Avatar } from "@/components/Avatar";
 import { BeatmapThumb } from "@/components/BeatmapThumb";
+import { ScrollingText } from "@/components/ScrollingText";
 import { Flag } from "@/components/Flag";
 import { ModBadges } from "@/components/ModBadges";
 import { ModeSwitcher } from "@/components/ModeSwitcher";
@@ -204,10 +205,11 @@ function TopPlayRow({ rank, score }: { rank: number; score: ScoreDetail }) {
 
           <Link
             to={`/b/${beatmap.id}?mode=${baseMode}&rx=${rx}`}
-            className="mt-1 block truncate font-medium hover:text-accent"
+            className="mt-1 block min-w-0 font-medium hover:text-accent"
           >
-            {beatmap.artist} - {beatmap.title}{" "}
-            <span className="text-muted">[{beatmap.version}]</span>
+            <ScrollingText
+              text={`${beatmap.artist} - ${beatmap.title} [${beatmap.version}]`}
+            />
           </Link>
 
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">

@@ -1,0 +1,37 @@
+.scrolling-text {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.scrolling-text-track {
+  display: inline-flex;
+  width: max-content;
+}
+
+.scrolling-text-track-active {
+  animation: scrolling-text-marquee 14s linear infinite;
+}
+
+.scrolling-text-track-active > span {
+  flex: none;
+  padding-right: 3rem;
+}
+
+@keyframes scrolling-text-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrolling-text-track-active {
+    animation: none;
+  }
+}

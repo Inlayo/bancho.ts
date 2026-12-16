@@ -164,7 +164,7 @@ export function BeatmapPage() {
               event.currentTarget.style.display = "none";
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-surface/55 via-surface/40 to-surface/20" />
+          <div className="absolute inset-0 bg-gradient-to-b from-surface/50 via-surface/25 to-transparent" />
           <span
             className={`absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-semibold ${statusDisplay.colorClass}`}
           >
@@ -172,15 +172,16 @@ export function BeatmapPage() {
           </span>
         </div>
 
-        <div className="space-y-4 px-5 pb-5 sm:px-6">
-          <div className="-mt-10 relative">
+        <div className="space-y-2 px-5 pb-4 sm:px-6">
+          <div className="relative -mt-12">
             <h1 className="min-w-0 text-xl font-semibold drop-shadow">
-              <ScrollingText text={`${beatmap!.artist} - ${beatmap!.title}`} />
+              <ScrollingText
+                text={`${beatmap!.artist} - ${beatmap!.title} [${beatmap!.version}]`}
+                minLength={32}
+                maxWidth="min(100%, 24rem)"
+              />
             </h1>
-            <p className="mt-1 text-sm text-muted">
-              <span className="font-medium text-slate-200">
-                [{beatmap!.version}]
-              </span>{" "}
+            <p className="mt-0.5 text-sm text-muted">
               mapped by{" "}
               <span className="font-medium text-slate-200">
                 {beatmap!.creator}
@@ -188,7 +189,7 @@ export function BeatmapPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <MapStat label="★" value={beatmap!.diff.toFixed(2)} highlight />
             <MapStat
               label="Length"
@@ -210,10 +211,10 @@ export function BeatmapPage() {
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <a
               href={`osu://b/${beatmap!.id}`}
-              className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+              className="rounded-lg bg-accent px-4 py-1 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
             >
               osu!direct
             </a>
@@ -221,7 +222,7 @@ export function BeatmapPage() {
               href={`https://osu.ppy.sh/beatmapsets/${beatmap!.set_id}#osu/${beatmap!.id}`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg border border-line bg-surface-2 px-4 py-1.5 text-sm font-semibold transition-colors hover:bg-surface-3"
+              className="rounded-lg border border-line bg-surface-2 px-4 py-1 text-sm font-semibold transition-colors hover:bg-surface-3"
             >
               View on osu!
             </a>
@@ -248,7 +249,7 @@ function MapStat({
 }) {
   return (
     <span
-      className={`rounded-lg px-2.5 py-1 font-medium ${
+      className={`rounded-lg px-2 py-0.5 font-medium ${
         highlight ? "bg-accent-soft text-accent" : "bg-surface-2 text-slate-200"
       }`}
     >

@@ -7,7 +7,6 @@ import { Flag } from "@/components/Flag";
 import { GradeBadge } from "@/components/GradeBadge";
 import { ModBadges } from "@/components/ModBadges";
 import { ModeSwitcher } from "@/components/ModeSwitcher";
-import { ScrollingText } from "@/components/ScrollingText";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Card } from "@/components/ui/Card";
 import { api } from "@/lib/api/client";
@@ -174,12 +173,8 @@ export function BeatmapPage() {
 
         <div className="space-y-2 px-5 pb-4 sm:px-6">
           <div className="relative -mt-12">
-            <h1 className="min-w-0 text-xl font-semibold drop-shadow">
-              <ScrollingText
-                text={`${beatmap!.artist} - ${beatmap!.title} [${beatmap!.version}]`}
-                minLength={32}
-                maxVisibleCharacters={null}
-              />
+            <h1 className="break-words text-xl font-semibold drop-shadow">
+              {beatmap!.artist} - {beatmap!.title} [{beatmap!.version}]
             </h1>
             <p className="mt-0.5 text-sm text-muted">
               mapped by{" "}

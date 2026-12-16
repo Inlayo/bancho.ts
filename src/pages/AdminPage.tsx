@@ -9,7 +9,6 @@ import { Link, Navigate } from "react-router-dom";
 
 import { Avatar } from "@/components/Avatar";
 import { BeatmapThumb } from "@/components/BeatmapThumb";
-import { ScrollingText } from "@/components/ScrollingText";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { GradeBadge } from "@/components/GradeBadge";
@@ -1200,11 +1199,10 @@ function AdminScoreRow({
         {beatmap ? (
           <Link
             to={`/b/${beatmap.id}?mode=${baseMode}&rx=${rx}`}
-            className="block min-w-0 font-medium hover:text-accent"
+            className="block truncate font-medium hover:text-accent"
           >
-            <ScrollingText
-              text={`${beatmap.artist} - ${beatmap.title} [${beatmap.version}]`}
-            />
+            {beatmap.artist} - {beatmap.title}{" "}
+            <span className="text-muted">[{beatmap.version}]</span>
           </Link>
         ) : (
           <span className="block truncate font-medium text-muted">

@@ -6,7 +6,6 @@ import "./PlayerPage.css";
 import { Avatar } from "@/components/Avatar";
 import { FriendButton } from "@/components/FriendButton";
 import { BeatmapThumb } from "@/components/BeatmapThumb";
-import { ScrollingText } from "@/components/ScrollingText";
 import { Flag } from "@/components/Flag";
 import { GradeBadge } from "@/components/GradeBadge";
 import { ModBadges } from "@/components/ModBadges";
@@ -550,7 +549,7 @@ function ScoreList({
   );
 }
 
-function ScrollingBeatmapTitle({
+function BeatmapTitle({
   artist,
   title,
   version,
@@ -567,10 +566,9 @@ function ScrollingBeatmapTitle({
     <Link
       to={to}
       aria-label={`${label} [${version}]`}
-      className="relative z-10 flex min-w-0 max-w-[min(68vw,26rem)] items-center gap-2 font-medium hover:text-accent"
+      className="relative z-10 block min-w-0 max-w-[min(68vw,26rem)] truncate font-medium hover:text-accent"
     >
-      <ScrollingText text={label} className="flex-1" />
-      <span className="shrink-0 text-muted">[{version}]</span>
+      {label} <span className="text-muted">[{version}]</span>
     </Link>
   );
 }
@@ -597,7 +595,7 @@ function ScoreRow({ score, modeId }: { score: PlayerScore; modeId: number }) {
 
       <div className="min-w-0 flex-1 py-2">
         {beatmap ? (
-          <ScrollingBeatmapTitle
+          <BeatmapTitle
             artist={beatmap.artist}
             title={beatmap.title}
             version={beatmap.version}
@@ -675,11 +673,10 @@ function MostPlayedRow({ map, modeId }: { map: MostPlayedMap; modeId: number }) 
       <div className="min-w-0 flex-1 py-2">
         <Link
           to={`/b/${map.id}?mode=${baseMode}&rx=${rx}`}
-          className="block min-w-0 font-medium hover:text-accent"
+          className="block truncate font-medium hover:text-accent"
         >
-          <ScrollingText
-            text={`${map.artist} - ${map.title} [${map.version}]`}
-          />
+          {map.artist} - {map.title}{" "}
+          <span className="text-muted">[{map.version}]</span>
         </Link>
         <p className="mt-0.5 text-xs text-muted">mapped by {map.creator}</p>
       </div>

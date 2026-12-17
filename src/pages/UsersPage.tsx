@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { formatTimeAgo } from "@/lib/format";
 import { usePageTitle } from "@/lib/usePageTitle";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 15;
 
 export function UsersPage() {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -133,12 +133,18 @@ function UserRow({
   player,
   online,
 }: {
-  player: Pick<Player, "id" | "name" | "country" | "latest_activity">;
+  player: Pick<Player, "id" | "name" | "country" | "latest_activity" | "priv">;
   online: boolean;
 }) {
+  const restricted = (player.priv & 1) === 0;
+
   return (
     <li>
-      <Card className="flex items-center gap-3.5">
+      <Card
+        className={`flex items-center gap-3.5 ${
+          restricted ? "border-red-500/40 bg-red-950/25" : ""
+        }`}
+      >
         <Link
           to={`/u/${player.id}`}
           aria-label={`View ${player.name}'s profile`}

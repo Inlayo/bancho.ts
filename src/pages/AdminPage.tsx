@@ -586,6 +586,10 @@ export function AdminPage() {
                         }}
                         className={`w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2 ${
                           selectedUserId === user.id ? "bg-surface-2" : ""
+                        } ${
+                          (user.priv & 1) === 0
+                            ? "border border-red-500/40 bg-red-950/25"
+                            : ""
                         }`}
                       >
                         <span className="flex items-center gap-3">
@@ -665,6 +669,7 @@ export function AdminPage() {
                             <OnlinePlayerButton
                               id={onlinePlayer.id}
                               name={onlinePlayer.name}
+                              restricted={(onlinePlayer.priv & 1) === 0}
                               selected={selectedUserId === onlinePlayer.id}
                               onSelect={() => {
                                 setSelectedUserId(onlinePlayer.id);
@@ -708,6 +713,7 @@ export function AdminPage() {
                               <OnlinePlayerButton
                                 id={offlinePlayer.id}
                                 name={offlinePlayer.name}
+                                restricted={(offlinePlayer.priv & 1) === 0}
                                 selected={selectedUserId === offlinePlayer.id}
                                 onSelect={() => {
                                   setSelectedUserId(offlinePlayer.id);
@@ -1056,6 +1062,7 @@ export function AdminPage() {
                       <OnlinePlayerButton
                         id={member.id}
                         name={member.name}
+                        restricted={(member.priv & 1) === 0}
                         selected={selectedUserId === member.id}
                         onSelect={() => {
                           setSelectedUserId(member.id);
@@ -1140,11 +1147,13 @@ export function AdminPage() {
 function OnlinePlayerButton({
   id,
   name,
+  restricted,
   selected,
   onSelect,
 }: {
   id: number;
   name: unknown;
+  restricted: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -1154,6 +1163,8 @@ function OnlinePlayerButton({
       onClick={onSelect}
       className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-surface-2 ${
         selected ? "bg-surface-2" : ""
+      } ${
+        restricted ? "border border-red-500/40 bg-red-950/25" : ""
       }`}
     >
       <Avatar

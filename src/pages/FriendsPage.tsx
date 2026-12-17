@@ -23,7 +23,7 @@ export function FriendsPage() {
     queryKey: ["friends", me?.id],
     queryFn: () => api.fetchFriends(me!.id),
     enabled: me !== null,
-    select: (envelope) => envelope.data,
+    select: (envelope) => envelope.data.filter((friend) => (friend.priv & 1) !== 0),
   });
 
   if (isLoading) {
